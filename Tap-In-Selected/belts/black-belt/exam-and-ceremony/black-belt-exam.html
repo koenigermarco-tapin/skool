@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Belt Exam - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a; --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981; --gold: #d4a853; --onyx: #1a1a1a; --silver: #c0c0c0; --red: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 30px 20px; }
+        .exam-header { text-align: center; margin-bottom: 40px; }
+        .belt-icon { font-size: 4rem; margin-bottom: 15px; }
+        .exam-title { font-size: 1.8rem; font-weight: 700; margin-bottom: 10px; background: linear-gradient(135deg, var(--silver), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .exam-subtitle { color: var(--light-grey); }
+        .progress-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 15px; background: var(--dark-grey); border-radius: 10px; }
+        .progress-text { font-size: 0.9rem; color: var(--light-grey); }
+        .progress-bar { height: 6px; background: var(--mid-grey); border-radius: 3px; margin-top: 10px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--onyx), var(--gold)); border-radius: 3px; transition: width 0.3s; }
+        .question-card { background: var(--dark-grey); border-radius: 16px; padding: 25px; margin-bottom: 20px; }
+        .question-num { font-size: 0.75rem; color: var(--silver); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; }
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option { background: var(--mid-grey); border: 2px solid transparent; border-radius: 10px; padding: 15px; cursor: pointer; transition: all 0.2s; }
+        .option:hover { border-color: var(--silver); }
+        .option.selected { border-color: var(--gold); background: rgba(212,168,83,0.1); }
+        .option.correct { border-color: var(--green); background: rgba(16,185,129,0.2); }
+        .option.incorrect { border-color: var(--red); background: rgba(239,68,68,0.2); }
+        .btn { width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, var(--onyx), #333); color: white; border: 1px solid var(--gold); }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-primary:disabled { background: var(--mid-grey); border-color: var(--mid-grey); cursor: not-allowed; }
+        .btn-secondary { background: var(--mid-grey); color: var(--white); margin-top: 10px; }
+        .results-card { background: var(--dark-grey); border: 2px solid var(--gold); border-radius: 16px; padding: 30px; text-align: center; }
+        .results-icon { font-size: 5rem; margin-bottom: 20px; }
+        .results-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; background: linear-gradient(135deg, var(--gold), var(--white)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .results-score { font-size: 3rem; font-weight: 800; color: var(--gold); margin: 20px 0; }
+        .results-message { color: var(--light-grey); margin-bottom: 20px; line-height: 1.6; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="exam-header">
+            <div class="belt-icon">⬛</div>
+            <h1 class="exam-title">Black Belt Final Exam</h1>
+            <p class="exam-subtitle">The Ultimate Test of Mastery</p>
+        </div>
+        <div id="examContent">
+            <div class="progress-info">
+                <span class="progress-text">Question <span id="currentQ">1</span> of <span id="totalQ">5</span></span>
+                <span class="progress-text" id="scoreDisplay">Score: 0</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+            <div id="questionContainer"></div>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Next Question</button>
+        </div>
+        <div id="resultsContent" class="hidden">
+            <div class="results-card">
+                <div class="results-icon" id="resultsIcon">🏆</div>
+                <h2 class="results-title" id="resultsTitle">Complete Mastery!</h2>
+                <div class="results-score" id="resultsScore">0%</div>
+                <p class="results-message" id="resultsMessage"></p>
+                <button class="btn btn-primary" id="resultsBtn" onclick="handleResults()">Continue</button>
+                <button class="btn btn-secondary hidden" id="retryBtn" onclick="location.reload()">Try Again</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        const questions = [
+            { q: "In the Iceberg Model, where is the highest leverage for change?", options: ["Events (what happened)", "Patterns (trends)", "Structures (rules/incentives)", "Mental Models (beliefs)"], correct: 3 },
+            { q: "What are 'influence currencies' in organizational influence?", options: ["Money and promotions", "What different people value (recognition, support, information)", "Power and authority", "Social media followers"], correct: 1 },
+            { q: "According to Michael Porter, what is the essence of strategy?", options: ["Having a clear vision", "Choosing what NOT to do", "Being first to market", "Beating competitors"], correct: 1 },
+            { q: "What is 'second-order thinking'?", options: ["Thinking twice before acting", "Considering 'and then what?' - consequences of consequences", "Having a backup plan", "Thinking about two things at once"], correct: 1 },
+            { q: "What is the highest level of legacy impact?", options: ["Results - what you accomplish", "Relationships - how you make people feel", "Ripples - what you teach that spreads beyond you", "Recognition - awards you receive"], correct: 2 }
+        ];
+        let currentQuestion = 0; let score = 0; let answered = false;
+        function renderQuestion() { const q = questions[currentQuestion]; document.getElementById('questionContainer').innerHTML = `<div class="question-card"><div class="question-num">Question ${currentQuestion + 1}</div><div class="question-text">${q.q}</div><div class="options">${q.options.map((opt, i) => `<div class="option" onclick="selectOption(${i})" data-index="${i}">${opt}</div>`).join('')}</div></div>`; document.getElementById('currentQ').textContent = currentQuestion + 1; document.getElementById('progressFill').style.width = ((currentQuestion) / questions.length * 100) + '%'; answered = false; document.getElementById('nextBtn').disabled = true; document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? 'Finish Exam' : 'Next Question'; }
+        function selectOption(index) { if (answered) return; answered = true; const q = questions[currentQuestion]; const options = document.querySelectorAll('.option'); options.forEach((opt, i) => { if (i === q.correct) opt.classList.add('correct'); else if (i === index) opt.classList.add('incorrect'); }); if (index === q.correct) { score++; document.getElementById('scoreDisplay').textContent = 'Score: ' + score; } document.getElementById('nextBtn').disabled = false; }
+        function nextQuestion() { currentQuestion++; if (currentQuestion < questions.length) renderQuestion(); else showResults(); }
+        function showResults() { document.getElementById('examContent').classList.add('hidden'); document.getElementById('resultsContent').classList.remove('hidden'); const percentage = Math.round((score / questions.length) * 100); const passed = percentage >= 80; document.getElementById('resultsScore').textContent = percentage + '%'; document.getElementById('resultsIcon').textContent = passed ? '🏆' : '📚'; document.getElementById('resultsTitle').textContent = passed ? 'Black Belt Master!' : 'Keep Training'; document.getElementById('resultsMessage').textContent = passed ? 'Congratulations! You have achieved complete mastery of TAP-IN. You are now a Black Belt—ready to lead, teach, and leave a lasting legacy.' : 'You need 80% to pass. Review the Black Belt lessons and try again. Mastery requires practice.'; document.getElementById('resultsBtn').textContent = passed ? 'Receive Your Black Belt' : 'Return to Hub'; if (!passed) document.getElementById('retryBtn').classList.remove('hidden'); if (passed) { localStorage.setItem('tap_in_black_belt_exam', 'passed'); let totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0'); totalXP += 150; localStorage.setItem('tap_in_xp', totalXP); } }
+        function handleResults() { const passed = localStorage.getItem('tap_in_black_belt_exam') === 'passed'; window.location.href = passed ? 'black-belt-ceremony.html' : 'test-hub.html'; }
+        renderQuestion();
+    </script>
+</body>
+</html>

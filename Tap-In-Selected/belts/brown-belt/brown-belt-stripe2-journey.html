@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brown Belt Stripe 2: Building Culture - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a;
+            --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981;
+            --gold: #d4a853; --brown: #92400e; --brown-light: #b45309; --red: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(146,64,14,0.2) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--brown-light); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--brown); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--brown), var(--brown-light)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--brown-light); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1rem; color: var(--light-grey); margin-bottom: 18px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(146,64,14,0.15), rgba(146,64,14,0.05)); border: 1px solid var(--brown); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--brown-light); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 0.95rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.05rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .layer-stack { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
+        .layer-item { background: var(--dark-grey); border-radius: 10px; padding: 16px; display: flex; align-items: center; gap: 12px; }
+        .layer-num { width: 32px; height: 32px; background: var(--brown); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; }
+        .layer-content { flex: 1; }
+        .layer-title { font-weight: 600; color: var(--white); font-size: 0.95rem; }
+        .layer-desc { font-size: 0.8rem; color: var(--light-grey); }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--brown); background: rgba(146,64,14,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.9rem; color: var(--light-grey); line-height: 1.6; }
+        .continue-btn { width: 100%; padding: 16px; background: var(--brown); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { background: var(--brown-light); }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--brown); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Brown Belt · Stripe 2</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <!-- Beat 1 -->
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Brown Belt · Stripe 2</div>
+            <h1 class="beat-title">Culture eats strategy for breakfast.</h1>
+            <p class="beat-text">Peter Drucker's famous quote isn't about dismissing strategy. It's about recognizing that <strong>how people behave</strong> matters more than what's written in a plan.</p>
+            <p class="beat-text">You can have the best strategy in the world. If your culture doesn't support it, nothing happens.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 2 -->
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Definition</div>
+            <h1 class="beat-title">Culture = "How we do things here."</h1>
+            <p class="beat-text">Culture isn't the values on the wall. It's the behaviors that get rewarded, tolerated, and punished—especially when no one's watching.</p>
+            <div class="quote-box">
+                <p class="quote-text">"Culture is what happens when the boss leaves the room."</p>
+                <p class="quote-author">— Unknown</p>
+            </div>
+            <p class="beat-text">As a leader, you don't just inherit culture. You <strong>create</strong> it—whether intentionally or not.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 3 -->
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Layers</div>
+            <h1 class="beat-title">Culture operates on three levels.</h1>
+            <p class="beat-text">Edgar Schein's model shows that culture is like an iceberg:</p>
+            <div class="layer-stack">
+                <div class="layer-item"><div class="layer-num">1</div><div class="layer-content"><div class="layer-title">Artifacts</div><div class="layer-desc">Visible: Office layout, dress code, rituals, language</div></div></div>
+                <div class="layer-item"><div class="layer-num">2</div><div class="layer-content"><div class="layer-title">Espoused Values</div><div class="layer-desc">Stated: What we say we believe and value</div></div></div>
+                <div class="layer-item"><div class="layer-num">3</div><div class="layer-content"><div class="layer-title">Basic Assumptions</div><div class="layer-desc">Hidden: Unconscious beliefs that drive behavior</div></div></div>
+            </div>
+            <p class="beat-text">Real culture change happens at Level 3. Most initiatives only touch Levels 1 and 2.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 4 -->
+        <div class="beat" id="beat4">
+            <div class="beat-label">The Levers</div>
+            <h1 class="beat-title">5 ways leaders shape culture.</h1>
+            <div class="insight-box">
+                <div class="insight-label">Culture Levers</div>
+                <p class="insight-text"><strong>1. What you pay attention to</strong> — What gets measured, reviewed, praised<br><br><strong>2. How you react to crises</strong> — What you do under pressure reveals true values<br><br><strong>3. How you allocate resources</strong> — Where money and time go shows priorities<br><br><strong>4. Who you hire, promote, fire</strong> — The most powerful culture signal<br><br><strong>5. What you model</strong> — Your behavior sets the standard</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 5: Scenario -->
+        <div class="beat" id="beat5">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Which lever is most powerful?</h1>
+            <p class="beat-text">Your company says "we value work-life balance." But your top performer works 70-hour weeks and just got promoted. What message does this send?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'artifact', 5)"><div class="response-text">It's just one promotion—the stated values still matter.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 5)" data-correct="true"><div class="response-text">Actions speak louder than words. The real culture is "overwork gets rewarded."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'balance', 5)"><div class="response-text">Both matter equally—people will decide for themselves.</div></div>
+            </div>
+            <div class="reveal-box" id="reveal5"><div class="reveal-title">Exactly</div><div class="reveal-text">Who gets promoted is one of the loudest culture signals. If you promote people who violate your stated values, those values become meaningless. People watch what gets rewarded, not what gets said.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat5Btn" disabled>Continue</button>
+        </div>
+
+        <!-- Beat 6 -->
+        <div class="beat" id="beat6">
+            <div class="beat-label">The Tool</div>
+            <h1 class="beat-title">Rituals are culture made visible.</h1>
+            <p class="beat-text">Want to change culture? Create rituals. Rituals are repeated behaviors that reinforce what matters.</p>
+            <div class="insight-box">
+                <div class="insight-label">Powerful Team Rituals</div>
+                <p class="insight-text">• Weekly wins celebration (reinforces: recognition)<br>• Failure retrospectives (reinforces: learning > blame)<br>• New hire buddy system (reinforces: belonging)<br>• "No meeting Fridays" (reinforces: deep work)<br>• Monthly 1-on-1s (reinforces: development)</p>
+            </div>
+            <p class="beat-text">The best rituals feel natural, not forced. They should align with who you want to become.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 7 -->
+        <div class="beat" id="beat7">
+            <div class="beat-label">The Warning</div>
+            <h1 class="beat-title">Culture change is slow. And that's okay.</h1>
+            <p class="beat-text">You can't change culture with a memo or an offsite. It takes consistent behavior over time.</p>
+            <div class="quote-box">
+                <p class="quote-text">"We are what we repeatedly do. Excellence, then, is not an act, but a habit."</p>
+                <p class="quote-author">— Will Durant (summarizing Aristotle)</p>
+            </div>
+            <p class="beat-text">Expect 6-12 months of consistent behavior before culture truly shifts. The good news: it starts with you.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 8: Scenario 2 -->
+        <div class="beat" id="beat8">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Your team never shares failures.</h1>
+            <p class="beat-text">In meetings, everyone only shares wins. Mistakes get hidden. You want to build a learning culture. What's your best first move?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'announce', 8)"><div class="response-text">Announce that failure is now safe to discuss.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct2', 8)" data-correct="true"><div class="response-text">Share your own recent failure first, and what you learned.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'force', 8)"><div class="response-text">Require everyone to share one failure per week.</div></div>
+            </div>
+            <div class="reveal-box" id="reveal8"><div class="reveal-title">Correct</div><div class="reveal-text">Model first, expect second. If you want vulnerability, be vulnerable. Announcements and requirements won't work until people see leaders going first. Your behavior gives permission.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat8Btn" disabled>Continue</button>
+        </div>
+
+        <!-- Beat 9 -->
+        <div class="beat" id="beat9">
+            <div class="beat-label">The Practice</div>
+            <h1 class="beat-title">Culture audit: What does your team ACTUALLY value?</h1>
+            <p class="beat-text">Forget what's written down. Look at behavior:</p>
+            <div class="insight-box">
+                <div class="insight-label">Culture Audit Questions</div>
+                <p class="insight-text">• What behaviors get praised here?<br>• What behaviors get ignored or tolerated?<br>• Who gets promoted? What do they have in common?<br>• What happens when someone makes a mistake?<br>• What's the first thing new hires notice?</p>
+            </div>
+            <p class="beat-text">The answers reveal your real culture—not the aspirational one.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 10: Commitment -->
+        <div class="beat" id="beat10">
+            <div class="beat-label">Your Commitment</div>
+            <h1 class="beat-title">This week: one culture lever.</h1>
+            <p class="beat-text">Pick one lever to be intentional about. Small moves compound.</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'attention')"><div class="response-text">Pay attention differently (praise something new)</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'model')"><div class="response-text">Model a behavior I want to see more of</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'ritual')"><div class="response-text">Introduce or reinforce one ritual</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat10Btn" disabled>Complete Stripe</button>
+        </div>
+
+        <!-- Beat 11: Completion -->
+        <div class="beat" id="beat11">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Stripe 2 Complete</h2>
+                <p class="completion-subtitle">Brown Belt: Building Culture</p>
+                <div class="xp-earned">+55 XP</div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Schein's 3 Levels of Culture</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>5 Culture Levers for Leaders</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Rituals as Culture Tools</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Culture Audit Framework</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToHub()">Continue to Hub</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/gamification.js"></script>
+    <script src="js/gate-system.js"></script>
+    <script>
+        let currentBeat = 1;
+        const totalBeats = 11;
+        let xp = 0;
+        let responses = {};
+        let startTime = Date.now();
+        const PACING_DELAY = 3;
+        
+        function updateProgress() {
+            document.getElementById('progressFill').style.width = ((currentBeat - 1) / (totalBeats - 1) * 100) + '%';
+        }
+        
+        function addXP(amount) {
+            xp += amount;
+            document.getElementById('xpDisplay').textContent = xp;
+        }
+        
+        function applyPacing(beatNum) {
+            var beat = document.getElementById('beat' + beatNum);
+            if (!beat) return;
+            var btn = beat.querySelector('.continue-btn:not([id])');
+            if (!btn) return;
+            btn.classList.add('pacing');
+            var remaining = PACING_DELAY;
+            var countdown = document.createElement('span');
+            countdown.className = 'countdown';
+            btn.appendChild(countdown);
+            countdown.textContent = '(' + remaining + 's)';
+            var timer = setInterval(function() {
+                remaining--;
+                if (remaining > 0) countdown.textContent = '(' + remaining + 's)';
+                else { countdown.textContent = ''; btn.classList.remove('pacing'); clearInterval(timer); }
+            }, 1000);
+        }
+        
+        function nextBeat() {
+            document.getElementById('beat' + currentBeat).classList.remove('active');
+            currentBeat++;
+            document.getElementById('beat' + currentBeat).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            applyPacing(currentBeat);
+            if (currentBeat % 2 === 0) addXP(5);
+        }
+        
+        function selectResponse(card, value, beat) {
+            var isCorrect = card.dataset.correct === 'true';
+            var cards = document.querySelectorAll('#beat' + beat + ' .response-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+                if (cards[i].dataset.correct === 'true') cards[i].classList.add('correct');
+                else if (cards[i] === card && !isCorrect) cards[i].classList.add('incorrect');
+            }
+            card.classList.add('selected');
+            responses['beat' + beat] = value;
+            document.getElementById('reveal' + beat).classList.add('show');
+            document.getElementById('beat' + beat + 'Btn').disabled = false;
+            addXP(isCorrect ? 10 : 4);
+        }
+        
+        function selectCommitment(card, value) {
+            var cards = document.querySelectorAll('#beat10 .response-card');
+            for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected');
+            card.classList.add('selected');
+            responses.commitment = value;
+            document.getElementById('beat10Btn').disabled = false;
+            addXP(5);
+        }
+        
+        function completeStripe() {
+            var timeSpent = Math.round((Date.now() - startTime) / 60000);
+            localStorage.setItem('tap_in_brown_stripe2_complete', 'true');
+            localStorage.setItem('tap_in_brown_stripe2_answers', JSON.stringify(responses));
+            if (typeof TapInGates !== 'undefined') TapInGates.recordCompletion('brown', 2, timeSpent);
+            var totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0');
+            totalXP += xp + 15;
+            localStorage.setItem('tap_in_xp', totalXP);
+            nextBeat();
+            if (typeof TapInGame !== 'undefined') TapInGame.showStripeComplete(2, 'brown');
+        }
+        
+        function goToHub() { window.location.href = 'test-hub.html'; }
+        
+        updateProgress();
+        applyPacing(1);
+    </script>
+</body>
+</html>

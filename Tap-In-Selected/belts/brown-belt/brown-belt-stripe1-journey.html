@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brown Belt Stripe 1: Coaching Others - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a;
+            --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981;
+            --gold: #d4a853; --brown: #92400e; --brown-light: #b45309; --red: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(146,64,14,0.2) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--brown-light); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--brown); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--brown), var(--brown-light)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--brown-light); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1rem; color: var(--light-grey); margin-bottom: 18px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(146,64,14,0.15), rgba(146,64,14,0.05)); border: 1px solid var(--brown); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--brown-light); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 0.95rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.05rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .framework-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .framework-item { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px; }
+        .framework-item:last-child { margin-bottom: 0; }
+        .framework-letter { width: 40px; height: 40px; background: var(--brown); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; flex-shrink: 0; }
+        .framework-content { flex: 1; }
+        .framework-word { font-weight: 600; color: var(--white); margin-bottom: 4px; }
+        .framework-desc { font-size: 0.85rem; color: var(--light-grey); }
+        .scenario-box { background: var(--dark-grey); border: 1px solid var(--mid-grey); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .scenario-context { font-size: 0.8rem; color: var(--brown-light); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .scenario-text { font-size: 1rem; color: var(--white); font-style: italic; }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--brown); background: rgba(146,64,14,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.9rem; color: var(--light-grey); line-height: 1.6; }
+        .comparison-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .comparison-card { background: var(--dark-grey); border-radius: 10px; padding: 16px; text-align: center; }
+        .comparison-card.bad { border: 1px solid var(--red); }
+        .comparison-card.good { border: 1px solid var(--green); }
+        .comparison-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .comparison-card.bad .comparison-label { color: var(--red); }
+        .comparison-card.good .comparison-label { color: var(--green); }
+        .comparison-text { font-size: 0.9rem; color: var(--white); }
+        .continue-btn { width: 100%; padding: 16px; background: var(--brown); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { background: var(--brown-light); }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--brown); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+        .reflection-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .reflection-prompt { font-size: 0.9rem; color: var(--light-grey); margin-bottom: 12px; }
+        .reflection-input { width: 100%; background: var(--mid-grey); border: 1px solid var(--mid-grey); border-radius: 8px; padding: 12px; color: var(--white); font-size: 0.95rem; resize: vertical; min-height: 80px; font-family: inherit; }
+        .reflection-input:focus { outline: none; border-color: var(--brown); }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Brown Belt · Stripe 1</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <!-- Beat 1: The Shift -->
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Brown Belt · Stripe 1</div>
+            <h1 class="beat-title">The hardest transition in leadership: from doing to developing.</h1>
+            <p class="beat-text">You've mastered self-awareness. You've learned to communicate and resolve conflict. Now comes the real test.</p>
+            <p class="beat-text"><strong>Can you make OTHER people better?</strong></p>
+            <p class="beat-text">This is where most leaders fail. They keep doing instead of developing. They solve problems instead of building problem-solvers.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 2: The Research -->
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Research</div>
+            <h1 class="beat-title">Coaching is the highest-leverage leadership skill.</h1>
+            <div class="insight-box">
+                <div class="insight-label">Google's Project Oxygen</div>
+                <p class="insight-text">After analyzing 10,000+ manager observations, Google found that the #1 behavior of great managers was: <strong>"Is a good coach."</strong> Not technical skills. Not experience. Coaching.</p>
+            </div>
+            <p class="beat-text">When you coach someone to solve a problem, you've solved it once. When you coach them to think better, you've solved a thousand future problems.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 3: The Trap -->
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Trap</div>
+            <h1 class="beat-title">Why smart people make terrible coaches.</h1>
+            <p class="beat-text">The smarter you are, the more tempting it is to just give the answer. You see the solution. Why not share it?</p>
+            <div class="comparison-grid">
+                <div class="comparison-card bad">
+                    <div class="comparison-label">Telling</div>
+                    <div class="comparison-text">"Here's what you should do..."</div>
+                </div>
+                <div class="comparison-card good">
+                    <div class="comparison-label">Coaching</div>
+                    <div class="comparison-text">"What options have you considered?"</div>
+                </div>
+            </div>
+            <p class="beat-text">Telling feels efficient. But it creates dependency. People come to you for answers instead of developing their own judgment.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 4: The GROW Model -->
+        <div class="beat" id="beat4">
+            <div class="beat-label">The Framework</div>
+            <h1 class="beat-title">GROW: The coaching conversation structure.</h1>
+            <p class="beat-text">Developed by Sir John Whitmore, GROW is the most widely-used coaching framework in the world:</p>
+            <div class="framework-box">
+                <div class="framework-item"><div class="framework-letter">G</div><div class="framework-content"><div class="framework-word">Goal</div><div class="framework-desc">"What do you want to achieve?"</div></div></div>
+                <div class="framework-item"><div class="framework-letter">R</div><div class="framework-content"><div class="framework-word">Reality</div><div class="framework-desc">"What's happening now? What have you tried?"</div></div></div>
+                <div class="framework-item"><div class="framework-letter">O</div><div class="framework-content"><div class="framework-word">Options</div><div class="framework-desc">"What could you do? What else?"</div></div></div>
+                <div class="framework-item"><div class="framework-letter">W</div><div class="framework-content"><div class="framework-word">Will</div><div class="framework-desc">"What will you do? When? What support do you need?"</div></div></div>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 5: GROW Deep Dive - Goal -->
+        <div class="beat" id="beat5">
+            <div class="beat-label">GROW: Goal</div>
+            <h1 class="beat-title">Start with what they actually want.</h1>
+            <p class="beat-text">Most coaching fails here. The person starts talking about their problem, and you start solving it. But you haven't established where they want to end up.</p>
+            <div class="insight-box">
+                <div class="insight-label">Powerful Goal Questions</div>
+                <p class="insight-text">"What would success look like?"<br>"If this conversation goes perfectly, what will be different after?"<br>"What's the real outcome you're after?"</p>
+            </div>
+            <p class="beat-text">Sometimes they don't know their goal. That's okay. Helping them clarify it IS the coaching.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 6: GROW Deep Dive - Reality -->
+        <div class="beat" id="beat6">
+            <div class="beat-label">GROW: Reality</div>
+            <h1 class="beat-title">Understand before you advise.</h1>
+            <p class="beat-text">The Reality phase is where you explore what's actually happening. Not your interpretation—theirs.</p>
+            <div class="insight-box">
+                <div class="insight-label">Reality Questions</div>
+                <p class="insight-text">"What's happening right now?"<br>"What have you already tried?"<br>"What's getting in the way?"<br>"How do you feel about this situation?"</p>
+            </div>
+            <p class="beat-text">The temptation here is to jump to solutions. Resist it. Stay curious longer than feels comfortable.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 7: Scenario 1 -->
+        <div class="beat" id="beat7">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Apply GROW: Goal & Reality</h1>
+            <div class="scenario-box">
+                <div class="scenario-context">Your Direct Report Says:</div>
+                <p class="scenario-text">"I'm so frustrated with the engineering team. They keep missing deadlines and it's making my team look bad."</p>
+            </div>
+            <p class="beat-text">What's your best coaching response?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'tell', 7)"><div class="response-text">"You should set up a weekly sync with their lead to track progress."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 7)" data-correct="true"><div class="response-text">"That sounds frustrating. What outcome are you hoping for with engineering?"</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'dismiss', 7)"><div class="response-text">"Engineering is always like that. You'll have to work around them."</div></div>
+            </div>
+            <div class="reveal-box" id="reveal7"><div class="reveal-title">Correct</div><div class="reveal-text">Option 2 acknowledges emotion, then asks a Goal question. You're not solving the problem—you're helping them clarify what success looks like. From there, you can explore Reality together.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat7Btn" disabled>Continue</button>
+        </div>
+
+        <!-- Beat 8: GROW Deep Dive - Options -->
+        <div class="beat" id="beat8">
+            <div class="beat-label">GROW: Options</div>
+            <h1 class="beat-title">Generate options. Don't evaluate yet.</h1>
+            <p class="beat-text">This is where coaching gets powerful. Instead of giving YOUR solution, you help them generate multiple options.</p>
+            <div class="insight-box">
+                <div class="insight-label">Options Questions</div>
+                <p class="insight-text">"What are your options here?"<br>"What else could you try?"<br>"If you had unlimited resources, what would you do?"<br>"What would you advise a friend in this situation?"</p>
+            </div>
+            <p class="beat-text">The magic question: <strong>"What else?"</strong> Keep asking until they've exhausted their ideas. Often the best solution is the 4th or 5th one they generate.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 9: GROW Deep Dive - Will -->
+        <div class="beat" id="beat9">
+            <div class="beat-label">GROW: Will</div>
+            <h1 class="beat-title">Commitment is everything.</h1>
+            <p class="beat-text">A coaching conversation without commitment is just a nice chat. Will is where you lock in action.</p>
+            <div class="insight-box">
+                <div class="insight-label">Will Questions</div>
+                <p class="insight-text">"Which option will you pursue?"<br>"What's your first step?"<br>"When will you do it?"<br>"What might get in the way? How will you handle that?"<br>"What support do you need from me?"</p>
+            </div>
+            <p class="beat-text">Get specific. "I'll talk to them" is vague. "I'll schedule 30 minutes with Sarah on Tuesday" is a commitment.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 10: Scenario 2 -->
+        <div class="beat" id="beat10">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Apply GROW: Options & Will</h1>
+            <div class="scenario-box">
+                <div class="scenario-context">After Exploring Goal & Reality:</div>
+                <p class="scenario-text">Your report has identified that they want better communication with engineering, and they've realized the current situation is partly because they haven't been clear about priorities.</p>
+            </div>
+            <p class="beat-text">What's your best coaching response?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'tell2', 10)"><div class="response-text">"Great insight. You should email them a priority list today."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct2', 10)" data-correct="true"><div class="response-text">"Now that you see that, what are some ways you could improve clarity with them?"</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'vague', 10)"><div class="response-text">"That's good awareness. I'm sure you'll figure it out."</div></div>
+            </div>
+            <div class="reveal-box" id="reveal10"><div class="reveal-title">Correct</div><div class="reveal-text">Option 2 transitions to Options phase. You're helping them generate solutions rather than providing one. After they brainstorm, you'll move to Will: "Which of these will you try first? By when?"</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat10Btn" disabled>Continue</button>
+        </div>
+
+        <!-- Beat 11: The Coaching Stance -->
+        <div class="beat" id="beat11">
+            <div class="beat-label">The Stance</div>
+            <h1 class="beat-title">Coaching is a way of being, not just a technique.</h1>
+            <p class="beat-text">GROW is a structure, but great coaching comes from a deeper stance:</p>
+            <div class="insight-box">
+                <div class="insight-label">The Coaching Mindset</div>
+                <p class="insight-text"><strong>Belief:</strong> They have the answer. My job is to help them find it.<br><br><strong>Curiosity:</strong> I'm genuinely interested in how they see things.<br><br><strong>Patience:</strong> I can sit with silence while they think.<br><br><strong>Trust:</strong> I trust them to follow through on their commitments.</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 12: When NOT to Coach -->
+        <div class="beat" id="beat12">
+            <div class="beat-label">The Exception</div>
+            <h1 class="beat-title">Sometimes you should just tell them.</h1>
+            <p class="beat-text">Coaching isn't always the right tool. Tell, don't coach, when:</p>
+            <div class="insight-box">
+                <div class="insight-label">When to Tell</div>
+                <p class="insight-text">• There's an urgent deadline or crisis<br>• They genuinely lack the knowledge (training issue)<br>• The answer is non-negotiable (policy, legal, safety)<br>• They've asked for your direct opinion</p>
+            </div>
+            <p class="beat-text">The skill is knowing which mode to use. Default to coaching. Switch to telling when the situation demands it.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <!-- Beat 13: Reflection -->
+        <div class="beat" id="beat13">
+            <div class="beat-label">Reflection</div>
+            <h1 class="beat-title">Think of someone you could coach.</h1>
+            <p class="beat-text">Who in your life is facing a challenge where coaching might help more than advice?</p>
+            <div class="reflection-box">
+                <div class="reflection-prompt">Describe the person and situation (this stays private on your device):</div>
+                <textarea class="reflection-input" id="reflectionInput" placeholder="e.g., My teammate Sarah is struggling with time management..."></textarea>
+            </div>
+            <button class="continue-btn" onclick="saveReflection()" id="beat13Btn">Continue</button>
+        </div>
+
+        <!-- Beat 14: Commitment -->
+        <div class="beat" id="beat14">
+            <div class="beat-label">Your Commitment</div>
+            <h1 class="beat-title">This week: have one GROW conversation.</h1>
+            <p class="beat-text">Use GROW with the person you identified. Even if it feels awkward at first.</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'direct')"><div class="response-text">With a direct report facing a challenge</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'peer')"><div class="response-text">With a peer who asked for advice</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'personal')"><div class="response-text">With someone in my personal life</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat14Btn" disabled>Complete Stripe</button>
+        </div>
+
+        <!-- Beat 15: Completion -->
+        <div class="beat" id="beat15">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Stripe 1 Complete</h2>
+                <p class="completion-subtitle">Brown Belt: Coaching Others</p>
+                <div class="xp-earned">+55 XP</div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>GROW Framework (Goal, Reality, Options, Will)</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Coaching vs Telling distinction</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>The Coaching Mindset</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>When NOT to coach</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToHub()">Continue to Hub</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="js/gamification.js"></script>
+    <script src="js/gate-system.js"></script>
+    <script>
+        let currentBeat = 1;
+        const totalBeats = 15;
+        let xp = 0;
+        let responses = {};
+        let startTime = Date.now();
+        const PACING_DELAY = 3;
+        
+        function updateProgress() {
+            const pct = ((currentBeat - 1) / (totalBeats - 1)) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+        
+        function addXP(amount) {
+            xp += amount;
+            document.getElementById('xpDisplay').textContent = xp;
+        }
+        
+        function applyPacing(beatNum) {
+            var beat = document.getElementById('beat' + beatNum);
+            if (!beat) return;
+            var btn = beat.querySelector('.continue-btn:not([id])');
+            if (!btn) return;
+            btn.classList.add('pacing');
+            var remaining = PACING_DELAY;
+            var countdown = btn.querySelector('.countdown');
+            if (!countdown) {
+                countdown = document.createElement('span');
+                countdown.className = 'countdown';
+                btn.appendChild(countdown);
+            }
+            countdown.textContent = '(' + remaining + 's)';
+            var timer = setInterval(function() {
+                remaining--;
+                if (remaining > 0) {
+                    countdown.textContent = '(' + remaining + 's)';
+                } else {
+                    countdown.textContent = '';
+                    btn.classList.remove('pacing');
+                    clearInterval(timer);
+                }
+            }, 1000);
+        }
+        
+        function nextBeat() {
+            document.getElementById('beat' + currentBeat).classList.remove('active');
+            currentBeat++;
+            document.getElementById('beat' + currentBeat).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            applyPacing(currentBeat);
+            if (currentBeat % 3 === 0) addXP(5);
+        }
+        
+        function selectResponse(card, value, beat) {
+            var isCorrect = card.dataset.correct === 'true';
+            var cards = document.querySelectorAll('#beat' + beat + ' .response-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+                if (cards[i].dataset.correct === 'true') {
+                    cards[i].classList.add('correct');
+                } else if (cards[i] === card && !isCorrect) {
+                    cards[i].classList.add('incorrect');
+                }
+            }
+            card.classList.add('selected');
+            responses['beat' + beat] = value;
+            document.getElementById('reveal' + beat).classList.add('show');
+            document.getElementById('beat' + beat + 'Btn').disabled = false;
+            addXP(isCorrect ? 10 : 4);
+        }
+        
+        function saveReflection() {
+            var text = document.getElementById('reflectionInput').value;
+            if (text.trim().length > 0) {
+                responses.reflection = text;
+                addXP(8);
+            }
+            nextBeat();
+        }
+        
+        function selectCommitment(card, value) {
+            var cards = document.querySelectorAll('#beat14 .response-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+            }
+            card.classList.add('selected');
+            responses.commitment = value;
+            document.getElementById('beat14Btn').disabled = false;
+            addXP(5);
+        }
+        
+        function completeStripe() {
+            var timeSpent = Math.round((Date.now() - startTime) / 60000);
+            
+            localStorage.setItem('tap_in_brown_stripe1_complete', 'true');
+            localStorage.setItem('tap_in_brown_stripe1_answers', JSON.stringify(responses));
+            
+            if (typeof TapInGates !== 'undefined') {
+                TapInGates.recordCompletion('brown', 1, timeSpent);
+            }
+            
+            var totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0');
+            totalXP += xp + 15;
+            localStorage.setItem('tap_in_xp', totalXP);
+            
+            nextBeat();
+            
+            if (typeof TapInGame !== 'undefined') {
+                TapInGame.showStripeComplete(1, 'brown');
+            }
+        }
+        
+        function goToHub() {
+            window.location.href = 'test-hub.html';
+        }
+        
+        updateProgress();
+        applyPacing(1);
+    </script>
+</body>
+</html>

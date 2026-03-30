@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Black Belt Stripe 4: Legacy & Mastery - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a; --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981; --gold: #d4a853; --onyx: #1a1a1a; --silver: #c0c0c0; --red: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(26,26,26,0.8) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--silver); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--onyx); border: 2px solid var(--silver); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--onyx), var(--silver)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; } .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--silver); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1.05rem; color: var(--light-grey); margin-bottom: 20px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(192,192,192,0.1), rgba(26,26,26,0.3)); border: 1px solid var(--silver); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--silver); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 1rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.1rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--silver); }
+        .response-card.selected { border-color: var(--silver); background: rgba(192,192,192,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.95rem; color: var(--light-grey); line-height: 1.6; }
+        .continue-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--onyx), #333); color: white; border: 1px solid var(--silver); border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; }
+        .continue-btn:hover { background: linear-gradient(135deg, #333, var(--onyx)); }
+        .continue-btn:disabled { background: var(--mid-grey); border-color: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--gold); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .belt-complete-banner { background: linear-gradient(135deg, rgba(212,168,83,0.2), rgba(26,26,26,0.3)); border: 2px solid var(--gold); border-radius: 16px; padding: 30px; text-align: center; margin: 20px 0; }
+        .belt-complete-title { font-size: 1.3rem; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
+        .belt-complete-text { color: var(--light-grey); }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Black Belt · Stripe 4</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Black Belt · Final Stripe</div>
+            <h1 class="beat-title">What will you leave behind?</h1>
+            <p class="beat-text">This is the final stripe. Not because there's nothing left to learn—but because mastery is a journey, not a destination.</p>
+            <p class="beat-text"><strong>Black Belt is about legacy.</strong></p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Question</div>
+            <h1 class="beat-title">What would be different if you weren't here?</h1>
+            <div class="quote-box">
+                <p class="quote-text">"The greatest use of a life is to spend it on something that will outlast it."</p>
+                <p class="quote-author">— William James</p>
+            </div>
+            <p class="beat-text">Legacy isn't about titles or achievements. It's about the ripples you create in others.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Framework</div>
+            <h1 class="beat-title">Three levels of impact.</h1>
+            <div class="insight-box">
+                <div class="insight-label">Legacy Thinking</div>
+                <p class="insight-text"><strong>Level 1: Results</strong> — What you accomplish<br><br><strong>Level 2: Relationships</strong> — How you make people feel<br><br><strong>Level 3: Ripples</strong> — What you teach that spreads beyond you</p>
+            </div>
+            <p class="beat-text">Most focus on Level 1. Black Belts invest in Level 3.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat4">
+            <div class="beat-label">The Principle</div>
+            <h1 class="beat-title">Teach to learn. Learn to teach.</h1>
+            <div class="insight-box">
+                <div class="insight-label">The Protégé Effect</div>
+                <p class="insight-text">Research shows that teaching others improves your own understanding more than any other learning method. When you teach, you:<br><br>• Identify gaps in your own knowledge<br>• Organize ideas more clearly<br>• Deepen your commitment to the material</p>
+            </div>
+            <p class="beat-text">The path to mastery goes through teaching.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat5">
+            <div class="beat-label">Reflection</div>
+            <h1 class="beat-title">Your journey so far.</h1>
+            <p class="beat-text">Think about what you've learned through TAP-IN:</p>
+            <div class="insight-box">
+                <p class="insight-text"><strong>White Belt:</strong> Know Thyself — values, worker type, mental patterns<br><br><strong>Blue Belt:</strong> Communicate — listening, feedback, difficult conversations<br><br><strong>Purple Belt:</strong> Navigate Conflict — productive tension, de-escalation, systems<br><br><strong>Brown Belt:</strong> Lead Others — coaching, culture, change, development<br><br><strong>Black Belt:</strong> See the Whole — systems thinking, influence, strategy, legacy</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat6">
+            <div class="beat-label">Your Legacy</div>
+            <h1 class="beat-title">Who will you develop?</h1>
+            <p class="beat-text">The final commitment: pass it on.</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'mentor')"><div class="response-text">Mentor someone using what I've learned</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'teach')"><div class="response-text">Teach a concept from this program to my team</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'share')"><div class="response-text">Share TAP-IN with someone who would benefit</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat6Btn" disabled>Complete Black Belt</button>
+        </div>
+        <div class="beat" id="beat7">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Black Belt Complete</h2>
+                <p class="completion-subtitle">Master of Self & Others</p>
+                <div class="xp-earned">+75 XP</div>
+                <div class="belt-complete-banner">
+                    <div class="belt-complete-title">Ready for Black Belt Exam</div>
+                    <div class="belt-complete-text">Pass the final exam to achieve full mastery.</div>
+                </div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Systems Thinking</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Organizational Influence</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Strategic Thinking</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Legacy & Teaching</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToExam()">Take Black Belt Exam</button>
+                <button class="continue-btn" style="background: var(--mid-grey); margin-top: 10px; border: none;" onclick="goToHub()">Return to Hub</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/gamification.js"></script>
+    <script src="js/gate-system.js"></script>
+    <script>
+        let currentBeat = 1; const totalBeats = 7; let xp = 0; let responses = {}; const PACING_DELAY = 3;
+        TapInGates.startStripe('black', 4);
+        function updateProgress() { document.getElementById('progressFill').style.width = ((currentBeat-1)/(totalBeats-1)*100)+'%'; }
+        function addXP(amount) { xp += amount; document.getElementById('xpDisplay').textContent = xp; }
+        function applyPacing(beatNum) { const beat = document.getElementById('beat'+beatNum); if (!beat) return; const btn = beat.querySelector('.continue-btn:not([id])'); if (!btn) return; btn.classList.add('pacing'); let remaining = PACING_DELAY; let countdown = btn.querySelector('.countdown'); if (!countdown) { countdown = document.createElement('span'); countdown.className = 'countdown'; btn.appendChild(countdown); } countdown.textContent = '('+remaining+'s)'; const timer = setInterval(function() { remaining--; if (remaining > 0) countdown.textContent = '('+remaining+'s)'; else { countdown.textContent = ''; btn.classList.remove('pacing'); clearInterval(timer); } }, 1000); }
+        function nextBeat() { document.getElementById('beat'+currentBeat).classList.remove('active'); currentBeat++; document.getElementById('beat'+currentBeat).classList.add('active'); updateProgress(); window.scrollTo({top:0,behavior:'smooth'}); applyPacing(currentBeat); if (currentBeat%3===0) addXP(5); }
+        function selectCommitment(card, value) { var cards = document.querySelectorAll('#beat6 .response-card'); for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected'); card.classList.add('selected'); responses.commitment = value; document.getElementById('beat6Btn').disabled = false; addXP(10); }
+        function completeStripe() { TapInGates.recordCompletion('black', 4); localStorage.setItem('tap_in_black_stripe4_complete', 'true'); var totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0'); totalXP += xp + 20; localStorage.setItem('tap_in_xp', totalXP); nextBeat(); if (typeof TapInGame !== 'undefined') TapInGame.showStripeComplete(4, 'black'); }
+        function goToExam() { window.location.href = 'black-belt-exam.html'; }
+        function goToHub() { window.location.href = 'test-hub.html'; }
+        updateProgress(); applyPacing(1);
+    </script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brown Belt Stripe 4: Developing Leaders - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a; --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981; --gold: #d4a853; --brown: #92400e; --brown-light: #b45309; --red: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(146,64,14,0.2) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--brown-light); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--brown); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--brown), var(--brown-light)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--brown-light); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1rem; color: var(--light-grey); margin-bottom: 18px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(146,64,14,0.15), rgba(146,64,14,0.05)); border: 1px solid var(--brown); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--brown-light); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 0.95rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.05rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--brown); background: rgba(146,64,14,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.9rem; color: var(--light-grey); line-height: 1.6; }
+        .continue-btn { width: 100%; padding: 16px; background: var(--brown); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { background: var(--brown-light); }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--brown); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .belt-complete-banner { background: linear-gradient(135deg, rgba(146,64,14,0.3), rgba(180,83,9,0.2)); border: 2px solid var(--brown); border-radius: 16px; padding: 25px; text-align: center; margin: 20px 0; }
+        .belt-complete-title { font-size: 1.2rem; font-weight: 700; color: var(--brown-light); margin-bottom: 8px; }
+        .belt-complete-text { color: var(--light-grey); font-size: 0.9rem; }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Brown Belt · Stripe 4</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Brown Belt · Stripe 4</div>
+            <h1 class="beat-title">The ultimate test: can you develop other leaders?</h1>
+            <p class="beat-text">You can coach individuals. You can build culture. You can lead change. But the final challenge is different.</p>
+            <p class="beat-text"><strong>Can you create leaders who create leaders?</strong></p>
+            <p class="beat-text">This is what separates managers from true organizational leaders.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Multiplier Effect</div>
+            <h1 class="beat-title">Your impact is limited by what you can do. Their impact is limited by who they can develop.</h1>
+            <div class="quote-box">
+                <p class="quote-text">"Before you are a leader, success is all about growing yourself. When you become a leader, success is all about growing others."</p>
+                <p class="quote-author">— Jack Welch</p>
+            </div>
+            <p class="beat-text">The math is simple: if you develop 5 leaders who each develop 5 more, your impact grows exponentially.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Pipeline</div>
+            <h1 class="beat-title">Identify potential leaders early.</h1>
+            <p class="beat-text">Leadership potential isn't always obvious. It's not just about performance—it's about capacity to grow and develop others.</p>
+            <div class="insight-box">
+                <div class="insight-label">Signs of Leadership Potential</div>
+                <p class="insight-text">• Takes initiative without being asked<br>• Others naturally come to them for help<br>• Handles ambiguity and setbacks well<br>• Curious about the bigger picture<br>• Takes ownership of mistakes<br>• Elevates others rather than competing</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat4">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Who shows the most leadership potential?</h1>
+            <p class="beat-text">You have three team members. Based on these descriptions, who would you invest in developing as a leader?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'alex', 4)"><div class="response-text"><strong>Alex:</strong> Top performer, hits every target, prefers to work alone.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'jordan', 4)" data-correct="true"><div class="response-text"><strong>Jordan:</strong> Solid performer, always helping teammates, asks lots of "why" questions.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'casey', 4)"><div class="response-text"><strong>Casey:</strong> Experienced, knows everything about the domain, resistant to change.</div></div>
+            </div>
+            <div class="reveal-box" id="reveal4"><div class="reveal-title">Jordan</div><div class="reveal-text">High individual performance (Alex) and deep expertise (Casey) are valuable but don't predict leadership. Jordan's behaviors—helping others, curiosity—indicate someone who can grow and develop people.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat4Btn" disabled>Continue</button>
+        </div>
+
+        <div class="beat" id="beat5">
+            <div class="beat-label">The Method</div>
+            <h1 class="beat-title">Stretch assignments build leaders faster than training.</h1>
+            <p class="beat-text">Leadership development happens through experience, not classroom learning. Your job is to provide the right challenges.</p>
+            <div class="insight-box">
+                <div class="insight-label">High-Development Experiences</div>
+                <p class="insight-text">• Leading a cross-functional project<br>• Presenting to senior leadership<br>• Managing through a crisis<br>• Turning around a struggling initiative<br>• Building something from scratch<br>• Taking on an interim role above their level</p>
+            </div>
+            <p class="beat-text">The key: provide stretch with support. Challenge them, but don't abandon them.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat6">
+            <div class="beat-label">The Balance</div>
+            <h1 class="beat-title">Give them room to fail safely.</h1>
+            <p class="beat-text">If you rescue them too quickly, they don't learn. If you let them fail publicly, you damage their credibility.</p>
+            <div class="insight-box">
+                <div class="insight-label">The Support Framework</div>
+                <p class="insight-text"><strong>Before:</strong> "Here's the challenge. What's your plan? What could go wrong?"<br><br><strong>During:</strong> Regular check-ins. Ask, don't tell. Be available, not hovering.<br><br><strong>After:</strong> Debrief together. What worked? What would you do differently?</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat7">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Your developing leader is struggling.</h1>
+            <p class="beat-text">Jordan is leading their first big project. It's going off track. They're stressed. What do you do?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'takeover', 7)"><div class="response-text">Step in and fix the critical issues yourself.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'observe', 7)"><div class="response-text">Watch and see if they figure it out on their own.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct2', 7)" data-correct="true"><div class="response-text">Meet with them. Ask what's happening. Help them develop a recovery plan.</div></div>
+            </div>
+            <div class="reveal-box" id="reveal7"><div class="reveal-title">Correct</div><div class="reveal-text">Coaching through difficulty builds more capability than rescue or abandonment. Help them see the situation clearly, generate options, and own the solution. They'll learn more from recovering than from succeeding easily.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat7Btn" disabled>Continue</button>
+        </div>
+
+        <div class="beat" id="beat8">
+            <div class="beat-label">The Legacy</div>
+            <h1 class="beat-title">Your success is measured by what happens after you leave.</h1>
+            <p class="beat-text">The ultimate test of a leader: does the team thrive when you're not there?</p>
+            <div class="quote-box">
+                <p class="quote-text">"A leader is best when people barely know he exists. When his work is done, his aim fulfilled, they will say: we did it ourselves."</p>
+                <p class="quote-author">— Lao Tzu</p>
+            </div>
+            <p class="beat-text">Your job is to make yourself increasingly unnecessary—not by being less valuable, but by building capacity in others.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat9">
+            <div class="beat-label">Your Commitment</div>
+            <h1 class="beat-title">Identify one person to develop.</h1>
+            <p class="beat-text">Think of someone with leadership potential. What will you do to help them grow?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'stretch')"><div class="response-text">Give them a stretch assignment this month</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'coaching')"><div class="response-text">Start regular coaching conversations</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'exposure')"><div class="response-text">Create exposure to senior leaders</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat9Btn" disabled>Complete Brown Belt</button>
+        </div>
+
+        <div class="beat" id="beat10">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Brown Belt Complete!</h2>
+                <p class="completion-subtitle">Leadership & Influence Master</p>
+                <div class="xp-earned">+60 XP</div>
+                <div class="belt-complete-banner">
+                    <div class="belt-complete-title">Ready for Brown Belt Exam</div>
+                    <div class="belt-complete-text">Pass the exam to earn your Black Belt certification.</div>
+                </div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>GROW Coaching Framework</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Culture Building & Levers</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Kotter's Change Model</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Developing Leaders</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToExam()">Take Brown Belt Exam</button>
+                <button class="continue-btn" style="background: var(--mid-grey); margin-top: 10px;" onclick="goToHub()">Return to Hub</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/gamification.js"></script>
+    <script src="js/gate-system.js"></script>
+    <script>
+        let currentBeat = 1; const totalBeats = 10; let xp = 0; let responses = {}; let startTime = Date.now(); const PACING_DELAY = 3;
+        function updateProgress() { document.getElementById('progressFill').style.width = ((currentBeat - 1) / (totalBeats - 1) * 100) + '%'; }
+        function addXP(amount) { xp += amount; document.getElementById('xpDisplay').textContent = xp; }
+        function applyPacing(beatNum) { var beat = document.getElementById('beat' + beatNum); if (!beat) return; var btn = beat.querySelector('.continue-btn:not([id])'); if (!btn) return; btn.classList.add('pacing'); var remaining = PACING_DELAY; var countdown = document.createElement('span'); countdown.className = 'countdown'; btn.appendChild(countdown); countdown.textContent = '(' + remaining + 's)'; var timer = setInterval(function() { remaining--; if (remaining > 0) countdown.textContent = '(' + remaining + 's)'; else { countdown.textContent = ''; btn.classList.remove('pacing'); clearInterval(timer); } }, 1000); }
+        function nextBeat() { document.getElementById('beat' + currentBeat).classList.remove('active'); currentBeat++; document.getElementById('beat' + currentBeat).classList.add('active'); updateProgress(); window.scrollTo({ top: 0, behavior: 'smooth' }); applyPacing(currentBeat); if (currentBeat % 2 === 0) addXP(5); }
+        function selectResponse(card, value, beat) { var isCorrect = card.dataset.correct === 'true'; var cards = document.querySelectorAll('#beat' + beat + ' .response-card'); for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('selected'); if (cards[i].dataset.correct === 'true') cards[i].classList.add('correct'); else if (cards[i] === card && !isCorrect) cards[i].classList.add('incorrect'); } card.classList.add('selected'); responses['beat' + beat] = value; document.getElementById('reveal' + beat).classList.add('show'); document.getElementById('beat' + beat + 'Btn').disabled = false; addXP(isCorrect ? 10 : 4); }
+        function selectCommitment(card, value) { var cards = document.querySelectorAll('#beat9 .response-card'); for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected'); card.classList.add('selected'); responses.commitment = value; document.getElementById('beat9Btn').disabled = false; addXP(5); }
+        function completeStripe() { var timeSpent = Math.round((Date.now() - startTime) / 60000); localStorage.setItem('tap_in_brown_stripe4_complete', 'true'); localStorage.setItem('tap_in_brown_stripe4_answers', JSON.stringify(responses)); if (typeof TapInGates !== 'undefined') TapInGates.recordCompletion('brown', 4, timeSpent); var totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0'); totalXP += xp + 20; localStorage.setItem('tap_in_xp', totalXP); nextBeat(); if (typeof TapInGame !== 'undefined') TapInGame.showStripeComplete(4, 'brown'); }
+        function goToExam() { window.location.href = 'brown-belt-exam.html'; }
+        function goToHub() { window.location.href = 'test-hub.html'; }
+        updateProgress(); applyPacing(1);
+    </script>
+</body>
+</html>

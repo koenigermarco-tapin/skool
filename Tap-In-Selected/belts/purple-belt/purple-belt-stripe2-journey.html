@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Belt Stripe 2: De-escalation - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a;
+            --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981;
+            --gold: #d4a853; --blue: #3b82f6; --purple: #8b5cf6;
+            --purple-dark: #7c3aed; --red: #ef4444; --orange: #f97316;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(139,92,246,0.15) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--purple); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--purple); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--purple-dark)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--purple); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1.05rem; color: var(--light-grey); margin-bottom: 20px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.05)); border: 1px solid var(--purple); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 1rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.1rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .framework-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+        .framework-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 12px; padding: 20px; text-align: center; }
+        .framework-letter { font-size: 2rem; font-weight: 800; color: var(--purple); margin-bottom: 8px; }
+        .framework-word { font-size: 0.9rem; font-weight: 600; color: var(--white); margin-bottom: 6px; }
+        .framework-desc { font-size: 0.8rem; color: var(--light-grey); }
+        .scenario-box { background: var(--dark-grey); border: 1px solid var(--mid-grey); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .scenario-speaker { font-size: 0.75rem; color: var(--red); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .scenario-dialogue { font-size: 1.1rem; color: var(--white); font-style: italic; }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--purple); background: rgba(139,92,246,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.95rem; color: var(--light-grey); line-height: 1.6; }
+        .continue-btn { width: 100%; padding: 16px; background: var(--purple); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { opacity: 0.9; }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--purple); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Purple Belt · Stripe 2</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Purple Belt · Stripe 2</div>
+            <h1 class="beat-title">The moment things are about to explode.</h1>
+            <p class="beat-text">You're in a conversation. Someone's voice is rising. Their face is flushing. The air is getting thick.</p>
+            <p class="beat-text"><strong>You have about 6 seconds to change the trajectory.</strong></p>
+            <p class="beat-text">After that, the amygdala takes over. Rational thought shuts down. And whatever happens next will take weeks to repair.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Science</div>
+            <h1 class="beat-title">Amygdala hijack is real.</h1>
+            <p class="beat-text">When threat is detected, your brain's fear center can override your prefrontal cortex—the part that handles rational thought.</p>
+            <div class="insight-box">
+                <div class="insight-label">Neuroscience</div>
+                <p class="insight-text">The amygdala can trigger a fight-or-flight response in 12 milliseconds—before your conscious mind even knows what happened. Once triggered, it takes 20+ minutes for stress hormones to clear.</p>
+            </div>
+            <p class="beat-text">De-escalation isn't about being nice. It's about keeping brains online.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Framework</div>
+            <h1 class="beat-title">STOP: The 6-second protocol.</h1>
+            <p class="beat-text">When you feel the heat rising—in yourself or others—use STOP:</p>
+            <div class="framework-grid">
+                <div class="framework-card"><div class="framework-letter">S</div><div class="framework-word">Slow Down</div><div class="framework-desc">Pause. Lower your voice. Speak slower.</div></div>
+                <div class="framework-card"><div class="framework-letter">T</div><div class="framework-word">Take a Breath</div><div class="framework-desc">One deep breath activates your parasympathetic system.</div></div>
+                <div class="framework-card"><div class="framework-letter">O</div><div class="framework-word">Observe</div><div class="framework-desc">Notice what's happening without reacting yet.</div></div>
+                <div class="framework-card"><div class="framework-letter">P</div><div class="framework-word">Proceed Mindfully</div><div class="framework-desc">Choose your response instead of reacting.</div></div>
+            </div>
+            <p class="beat-text">This takes 6 seconds. It can save a relationship.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat4">
+            <div class="beat-label">Scenario</div>
+            <h1 class="beat-title">The heat is rising.</h1>
+            <div class="scenario-box">
+                <div class="scenario-speaker">Your colleague (frustrated)</div>
+                <p class="scenario-dialogue">"This is the THIRD time I've explained this. Are you even listening? I don't have time to keep repeating myself!"</p>
+            </div>
+            <p class="beat-text">What's your move?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'defend', 4)"><div class="response-text">"I AM listening. Maybe you're not explaining it clearly."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 4)" data-correct="true"><div class="response-text">"I hear your frustration. Let me repeat back what I'm understanding so we can find the gap."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'dismiss', 4)"><div class="response-text">"Calm down. You're overreacting."</div></div>
+            </div>
+            <div class="reveal-box" id="reveal4"><div class="reveal-title">De-escalation Move</div><div class="reveal-text">Acknowledging emotion ("I hear your frustration") + moving to problem-solving ("let me repeat back") lowers the heat without dismissing them. Never tell someone to "calm down"—it has the opposite effect.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat4Btn" disabled>Continue</button>
+        </div>
+        <div class="beat" id="beat5">
+            <div class="beat-label">The Key Move</div>
+            <h1 class="beat-title">Validation is the fire extinguisher.</h1>
+            <p class="beat-text">When someone is heated, they need to feel <strong>heard</strong> before they can hear you.</p>
+            <div class="quote-box">
+                <p class="quote-text">"Between stimulus and response there is a space. In that space is our power to choose our response."</p>
+                <p class="quote-author">— Viktor Frankl</p>
+            </div>
+            <div class="insight-box">
+                <div class="insight-label">Validation Phrases</div>
+                <p class="insight-text">"I can see this is really frustrating."<br>"That makes sense given what you're dealing with."<br>"I'd feel the same way in your position."</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat6">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Your manager is escalating.</h1>
+            <div class="scenario-box">
+                <div class="scenario-speaker">Your manager (angry)</div>
+                <p class="scenario-dialogue">"I can't believe you sent that email without running it by me. You made the whole team look bad."</p>
+            </div>
+            <p class="beat-text">Apply STOP. Which response de-escalates best?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'excuse', 6)"><div class="response-text">"I didn't have time to wait. You were in meetings all day."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 6)" data-correct="true"><div class="response-text">"I hear you—this is a problem. Can you help me understand what specifically landed wrong so I can fix it?"</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'deflect', 6)"><div class="response-text">"Sarah told me it was fine to send."</div></div>
+            </div>
+            <div class="reveal-box" id="reveal6"><div class="reveal-title">Analysis</div><div class="reveal-text">Option 2 works because: (1) validates their concern ("this is a problem"), (2) focuses forward ("so I can fix it"), (3) invites collaboration ("help me understand"). Excuses and deflection only escalate.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat6Btn" disabled>Continue</button>
+        </div>
+        <div class="beat" id="beat7">
+            <div class="beat-label">Advanced Move</div>
+            <h1 class="beat-title">Sometimes you need to call a timeout.</h1>
+            <p class="beat-text">If the heat is past the point of no return, the best move is to pause the conversation entirely.</p>
+            <div class="insight-box">
+                <div class="insight-label">The Professional Pause</div>
+                <p class="insight-text">"I want to give this the attention it deserves. Can we take 10 minutes and come back?"<br><br>"I'm feeling reactive right now, and I want to respond thoughtfully. Can we continue this in an hour?"</p>
+            </div>
+            <p class="beat-text"><strong>Never:</strong> "I'm done with this conversation" or walking out without explanation.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat8">
+            <div class="beat-label">Your Commitment</div>
+            <h1 class="beat-title">This week: practice STOP once.</h1>
+            <p class="beat-text">When you feel a conversation heating up, use STOP. Notice what happens.</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'meeting')"><div class="response-text">A tense moment in a team meeting</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'feedback')"><div class="response-text">Receiving critical feedback</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'conflict')"><div class="response-text">A disagreement with a colleague</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat8Btn" disabled>Complete Stripe</button>
+        </div>
+        <div class="beat" id="beat9">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Stripe 2 Complete</h2>
+                <p class="completion-subtitle">Purple Belt: De-escalation</p>
+                <div class="xp-earned">+45 XP</div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>STOP Protocol (6-second intervention)</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Validation as de-escalation</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Professional pause technique</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToHub()">Continue to Hub</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/gamification.js"></script>
+    <script>
+        let currentBeat = 1; const totalBeats = 9; let xp = 0; let responses = {}; const PACING_DELAY = 3;
+        function updateProgress() { document.getElementById('progressFill').style.width = ((currentBeat-1)/(totalBeats-1)*100)+'%'; }
+        function addXP(amount) { xp += amount; document.getElementById('xpDisplay').textContent = xp; }
+        function applyPacing(beatNum) {
+            const beat = document.getElementById('beat'+beatNum); if (!beat) return;
+            const btn = beat.querySelector('.continue-btn:not([id])'); if (!btn) return;
+            btn.classList.add('pacing'); let remaining = PACING_DELAY;
+            let countdown = btn.querySelector('.countdown');
+            if (!countdown) { countdown = document.createElement('span'); countdown.className = 'countdown'; btn.appendChild(countdown); }
+            countdown.textContent = '('+remaining+'s)';
+            const timer = setInterval(() => { remaining--; if (remaining > 0) countdown.textContent = '('+remaining+'s)'; else { countdown.textContent = ''; btn.classList.remove('pacing'); clearInterval(timer); } }, 1000);
+        }
+        function nextBeat() { document.getElementById('beat'+currentBeat).classList.remove('active'); currentBeat++; document.getElementById('beat'+currentBeat).classList.add('active'); updateProgress(); window.scrollTo({top:0,behavior:'smooth'}); applyPacing(currentBeat); if (currentBeat%3===0) addXP(5); }
+        function selectResponse(card, value, beat) {
+            const isCorrect = card.dataset.correct === 'true';
+            document.querySelectorAll('#beat'+beat+' .response-card').forEach(c => { c.classList.remove('selected'); if (c.dataset.correct==='true') c.classList.add('correct'); else if (c===card && !isCorrect) c.classList.add('incorrect'); });
+            card.classList.add('selected'); responses['beat'+beat] = value; document.getElementById('reveal'+beat).classList.add('show'); document.getElementById('beat'+beat+'Btn').disabled = false; addXP(isCorrect ? 8 : 3);
+        }
+        function selectCommitment(card, value) { document.querySelectorAll('#beat8 .response-card').forEach(c => c.classList.remove('selected')); card.classList.add('selected'); responses.commitment = value; document.getElementById('beat8Btn').disabled = false; addXP(5); }
+        function completeStripe() { localStorage.setItem('tap_in_purple_stripe2_complete','true'); localStorage.setItem('tap_in_purple_stripe2_answers',JSON.stringify(responses)); let totalXP = parseInt(localStorage.getItem('tap_in_xp')||'0'); totalXP += xp + 10; localStorage.setItem('tap_in_xp', totalXP); nextBeat(); if (typeof TapInGame !== 'undefined') TapInGame.showStripeComplete(2,'purple'); }
+        function goToHub() { window.location.href = 'test-hub.html'; }
+        updateProgress(); applyPacing(1);
+    </script>
+</body>
+</html>

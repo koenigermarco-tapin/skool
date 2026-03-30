@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Belt Stripe 1: Productive Conflict - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a;
+            --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981;
+            --gold: #d4a853; --purple: #8b5cf6; --purple-dark: #7c3aed; --red: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(139,92,246,0.15) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--purple); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--purple); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--purple-dark)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--purple); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1.05rem; color: var(--light-grey); margin-bottom: 20px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.05)); border: 1px solid var(--purple); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 1rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.1rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .framework-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .framework-item { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px; }
+        .framework-item:last-child { margin-bottom: 0; }
+        .framework-letter { width: 40px; height: 40px; background: var(--purple); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; flex-shrink: 0; }
+        .framework-content { flex: 1; }
+        .framework-word { font-weight: 600; color: var(--white); margin-bottom: 4px; }
+        .framework-desc { font-size: 0.9rem; color: var(--light-grey); }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--purple); background: rgba(139,92,246,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.95rem; color: var(--light-grey); line-height: 1.6; }
+        .continue-btn { width: 100%; padding: 16px; background: var(--purple); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { opacity: 0.9; }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--purple); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Purple Belt · Stripe 1</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Purple Belt · Stripe 1</div>
+            <h1 class="beat-title">The teams that never fight are the ones that fail.</h1>
+            <p class="beat-text">It sounds backwards. We've been taught that conflict is bad. That good teams get along.</p>
+            <p class="beat-text"><strong>That's exactly wrong.</strong></p>
+            <p class="beat-text">Patrick Lencioni studied hundreds of teams. The dysfunctional ones weren't the ones that fought—they were the ones that didn't.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Research</div>
+            <h1 class="beat-title">Artificial harmony kills teams.</h1>
+            <p class="beat-text">When teams avoid conflict, they don't actually agree. They just pretend to.</p>
+            <div class="insight-box">
+                <div class="insight-label">From the Research</div>
+                <p class="insight-text">Teams that engage in productive conflict make decisions 2.5x faster and are 50% more likely to achieve their goals.</p>
+            </div>
+            <p class="beat-text">The goal isn't to avoid conflict. It's to get <strong>good</strong> at it.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Distinction</div>
+            <h1 class="beat-title">Two types of conflict.</h1>
+            <p class="beat-text"><strong>Productive conflict</strong> is about ideas, decisions, and outcomes. It makes teams better.</p>
+            <p class="beat-text"><strong>Destructive conflict</strong> is about people, politics, and egos. It tears teams apart.</p>
+            <div class="quote-box">
+                <p class="quote-text">"If everyone is thinking alike, then somebody isn't thinking."</p>
+                <p class="quote-author">— General George Patton</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat4">
+            <div class="beat-label">Scenario</div>
+            <h1 class="beat-title">Your team is about to make a bad decision.</h1>
+            <p class="beat-text">Everyone's nodding along. But you see a flaw in the plan. What do you do?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'silent', 4)"><div class="response-text">Stay quiet. It's not worth the conflict.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'private', 4)"><div class="response-text">Bring it up privately later with the leader.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'challenge', 4)" data-correct="true"><div class="response-text">Speak up now: "I see a potential issue here..."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'attack', 4)"><div class="response-text">"This plan is terrible. Did anyone think this through?"</div></div>
+            </div>
+            <div class="reveal-box" id="reveal4"><div class="reveal-title">Analysis</div><div class="reveal-text">Option 3 is productive conflict—addressing the issue directly without attacking people. Option 4 is destructive. Options 1 and 2 avoid the conflict entirely, which lets bad decisions happen.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat4Btn" disabled>Continue</button>
+        </div>
+        <div class="beat" id="beat5">
+            <div class="beat-label">The Framework</div>
+            <h1 class="beat-title">IDE: How to challenge productively.</h1>
+            <div class="framework-box">
+                <div class="framework-item"><div class="framework-letter">I</div><div class="framework-content"><div class="framework-word">Intention</div><div class="framework-desc">"I want us to succeed, which is why..."</div></div></div>
+                <div class="framework-item"><div class="framework-letter">D</div><div class="framework-content"><div class="framework-word">Data</div><div class="framework-desc">"I'm noticing [specific observation]..."</div></div></div>
+                <div class="framework-item"><div class="framework-letter">E</div><div class="framework-content"><div class="framework-word">Explore</div><div class="framework-desc">"What am I missing? How do you see it?"</div></div></div>
+            </div>
+            <p class="beat-text">IDE keeps conflict about <strong>ideas</strong>, not people.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat6">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Apply IDE to this situation.</h1>
+            <p class="beat-text">Your PM wants to launch next week. You've found 3 critical bugs in testing. Which response uses IDE?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'wrong1', 6)"><div class="response-text">"We can't launch. There are too many bugs."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 6)" data-correct="true"><div class="response-text">"I want this launch to succeed. I've found 3 critical bugs. What's our plan to address them?"</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'wrong2', 6)"><div class="response-text">"Sure, let's launch." (Then complain to teammates)</div></div>
+            </div>
+            <div class="reveal-box" id="reveal6"><div class="reveal-title">Correct!</div><div class="reveal-text">Option 2 uses IDE: states intention (want launch to succeed), shares data (3 bugs), and explores (what's our plan). It challenges without attacking.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat6Btn" disabled>Continue</button>
+        </div>
+        <div class="beat" id="beat7">
+            <div class="beat-label">The Science</div>
+            <h1 class="beat-title">Psychological safety is the key.</h1>
+            <div class="insight-box">
+                <div class="insight-label">Google's Project Aristotle</div>
+                <p class="insight-text">The #1 factor in high-performing teams isn't intelligence or experience—it's psychological safety. Teams where people feel safe to disagree outperform teams where they don't.</p>
+            </div>
+            <p class="beat-text">Productive conflict requires trust. That's why we built the foundation in White Belt first.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat8">
+            <div class="beat-label">Reframe</div>
+            <h1 class="beat-title">Conflict is an act of care.</h1>
+            <p class="beat-text">Speaking up when something's wrong isn't causing problems. It's caring enough about the outcome to say something.</p>
+            <div class="quote-box">
+                <p class="quote-text">"Clear is kind. Unclear is unkind."</p>
+                <p class="quote-author">— Brené Brown</p>
+            </div>
+            <p class="beat-text">Staying silent isn't kindness. It's prioritizing your comfort over the team's success.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat9">
+            <div class="beat-label">Your Commitment</div>
+            <h1 class="beat-title">This week: use IDE once.</h1>
+            <p class="beat-text">Where will you practice productive conflict?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'meeting')"><div class="response-text">In a meeting where I disagree</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'feedback')"><div class="response-text">With a colleague who needs feedback</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'leader')"><div class="response-text">With my manager about a concern</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat9Btn" disabled>Complete Stripe</button>
+        </div>
+        <div class="beat" id="beat10">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Stripe 1 Complete</h2>
+                <p class="completion-subtitle">Purple Belt: Productive Conflict</p>
+                <div class="xp-earned">+45 XP</div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Productive vs Destructive Conflict</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>IDE Framework (Intention, Data, Explore)</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Psychological Safety Foundation</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToHub()">Continue to Hub</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/gamification.js"></script>
+    <script>
+        let currentBeat = 1;
+        const totalBeats = 10;
+        let xp = 0;
+        let responses = {};
+        const PACING_DELAY = 3;
+        
+        function updateProgress() {
+            const pct = ((currentBeat - 1) / (totalBeats - 1)) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+        }
+        
+        function addXP(amount) {
+            xp += amount;
+            document.getElementById('xpDisplay').textContent = xp;
+        }
+        
+        function applyPacing(beatNum) {
+            const beat = document.getElementById('beat' + beatNum);
+            if (!beat) return;
+            const btn = beat.querySelector('.continue-btn:not([id])');
+            if (!btn) return;
+            btn.classList.add('pacing');
+            let remaining = PACING_DELAY;
+            let countdown = btn.querySelector('.countdown');
+            if (!countdown) {
+                countdown = document.createElement('span');
+                countdown.className = 'countdown';
+                btn.appendChild(countdown);
+            }
+            countdown.textContent = '(' + remaining + 's)';
+            const timer = setInterval(function() {
+                remaining--;
+                if (remaining > 0) {
+                    countdown.textContent = '(' + remaining + 's)';
+                } else {
+                    countdown.textContent = '';
+                    btn.classList.remove('pacing');
+                    clearInterval(timer);
+                }
+            }, 1000);
+        }
+        
+        function nextBeat() {
+            document.getElementById('beat' + currentBeat).classList.remove('active');
+            currentBeat++;
+            document.getElementById('beat' + currentBeat).classList.add('active');
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            applyPacing(currentBeat);
+            if (currentBeat % 3 === 0) addXP(5);
+        }
+        
+        function selectResponse(card, value, beat) {
+            var isCorrect = card.dataset.correct === 'true';
+            var cards = document.querySelectorAll('#beat' + beat + ' .response-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+                if (cards[i].dataset.correct === 'true') {
+                    cards[i].classList.add('correct');
+                } else if (cards[i] === card && !isCorrect) {
+                    cards[i].classList.add('incorrect');
+                }
+            }
+            card.classList.add('selected');
+            responses['beat' + beat] = value;
+            document.getElementById('reveal' + beat).classList.add('show');
+            document.getElementById('beat' + beat + 'Btn').disabled = false;
+            addXP(isCorrect ? 8 : 3);
+        }
+        
+        function selectCommitment(card, value) {
+            var cards = document.querySelectorAll('#beat9 .response-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].classList.remove('selected');
+            }
+            card.classList.add('selected');
+            responses.commitment = value;
+            document.getElementById('beat9Btn').disabled = false;
+            addXP(5);
+        }
+        
+        function completeStripe() {
+            localStorage.setItem('tap_in_purple_stripe1_complete', 'true');
+            localStorage.setItem('tap_in_purple_stripe1_answers', JSON.stringify(responses));
+            var totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0');
+            totalXP += xp + 10;
+            localStorage.setItem('tap_in_xp', totalXP);
+            nextBeat();
+            if (typeof TapInGame !== 'undefined') {
+                TapInGame.showStripeComplete(1, 'purple');
+            }
+        }
+        
+        function goToHub() {
+            window.location.href = 'test-hub.html';
+        }
+        
+        updateProgress();
+        applyPacing(1);
+    </script>
+</body>
+</html>
