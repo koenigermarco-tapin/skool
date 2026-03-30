@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purple Belt Stripe 4: Conflict Systems - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a;
+            --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981;
+            --gold: #d4a853; --blue: #3b82f6; --purple: #8b5cf6;
+            --purple-dark: #7c3aed; --red: #ef4444;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(139,92,246,0.15) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--purple); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--purple); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--purple-dark)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--purple); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1.05rem; color: var(--light-grey); margin-bottom: 20px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.05)); border: 1px solid var(--purple); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--purple); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 1rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.1rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .system-grid { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+        .system-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 12px; padding: 20px; }
+        .system-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+        .system-icon { font-size: 1.5rem; }
+        .system-title { font-weight: 600; color: var(--white); }
+        .system-desc { font-size: 0.9rem; color: var(--light-grey); }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--purple); background: rgba(139,92,246,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.95rem; color: var(--light-grey); line-height: 1.6; }
+        .norm-builder { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; }
+        .norm-title { font-weight: 600; margin-bottom: 15px; }
+        .norm-options { display: flex; flex-wrap: wrap; gap: 8px; }
+        .norm-chip { background: var(--mid-grey); border: 2px solid transparent; border-radius: 20px; padding: 8px 16px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+        .norm-chip:hover { background: var(--purple); opacity: 0.7; }
+        .norm-chip.selected { background: var(--purple); border-color: var(--gold); }
+        .continue-btn { width: 100%; padding: 16px; background: var(--purple); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { opacity: 0.9; }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--purple); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .belt-complete-banner { background: linear-gradient(135deg, rgba(139,92,246,0.3), rgba(124,58,237,0.2)); border: 2px solid var(--purple); border-radius: 16px; padding: 30px; text-align: center; margin: 20px 0; }
+        .belt-complete-title { font-size: 1.3rem; font-weight: 700; color: var(--purple); margin-bottom: 10px; }
+        .belt-complete-text { color: var(--light-grey); }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Purple Belt · Stripe 4</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Purple Belt · Stripe 4</div>
+            <h1 class="beat-title">Great teams don't avoid conflict. They systematize it.</h1>
+            <p class="beat-text">You've learned to engage in productive conflict, de-escalate heat, and find win-win solutions.</p>
+            <p class="beat-text">Now the question is: <strong>how do you make healthy conflict the default?</strong></p>
+            <p class="beat-text">The answer isn't willpower. It's systems.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Research</div>
+            <h1 class="beat-title">Norms beat intentions every time.</h1>
+            <p class="beat-text">Teams with explicit conflict norms outperform teams that just "try to communicate better."</p>
+            <div class="insight-box">
+                <div class="insight-label">Google's Project Aristotle</div>
+                <p class="insight-text">The highest-performing teams didn't just have psychological safety—they had explicit norms about how to disagree. They named the behaviors. They practiced them. They held each other accountable.</p>
+            </div>
+            <p class="beat-text">Conflict norms answer: "How do we do disagreement here?"</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Systems</div>
+            <h1 class="beat-title">5 conflict systems every team needs.</h1>
+            <div class="system-grid">
+                <div class="system-card"><div class="system-header"><span class="system-icon">🚨</span><div class="system-title">Early Warning System</div></div><div class="system-desc">How do people flag concerns before they become crises?</div></div>
+                <div class="system-card"><div class="system-header"><span class="system-icon">⚔️</span><div class="system-title">Debate Protocol</div></div><div class="system-desc">What's the process for having productive disagreements?</div></div>
+                <div class="system-card"><div class="system-header"><span class="system-icon">⏸️</span><div class="system-title">Pause Mechanism</div></div><div class="system-desc">How do people call timeout when things get heated?</div></div>
+                <div class="system-card"><div class="system-header"><span class="system-icon">🔄</span><div class="system-title">Resolution Path</div></div><div class="system-desc">What happens when the team can't agree?</div></div>
+                <div class="system-card"><div class="system-header"><span class="system-icon">📚</span><div class="system-title">Learning Loop</div></div><div class="system-desc">How do you learn from conflicts to prevent future ones?</div></div>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat4">
+            <div class="beat-label">System 1</div>
+            <h1 class="beat-title">Early Warning: The "I'm noticing..." norm.</h1>
+            <p class="beat-text">Most conflicts explode because concerns weren't raised early enough.</p>
+            <div class="insight-box">
+                <div class="insight-label">The Norm</div>
+                <p class="insight-text">Anyone can say "I'm noticing..." to flag a potential issue. When someone does, the team pauses to hear it—no defensiveness, no dismissal. Just curiosity.</p>
+            </div>
+            <p class="beat-text">Which response honors this norm?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'wrong1', 4)"><div class="response-text">"Let's stay focused on the agenda."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 4)" data-correct="true"><div class="response-text">"Thanks for flagging. Tell us more about what you're seeing."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'wrong2', 4)"><div class="response-text">"We can discuss that offline."</div></div>
+            </div>
+            <div class="reveal-box" id="reveal4"><div class="reveal-title">Correct</div><div class="reveal-text">Early warnings only work if people feel heard when they raise them. "Tell us more" reinforces the norm. Deferring ("offline") or dismissing ("stay focused") trains people to stay quiet.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat4Btn" disabled>Continue</button>
+        </div>
+        <div class="beat" id="beat5">
+            <div class="beat-label">System 2</div>
+            <h1 class="beat-title">Debate Protocol: Disagree, then commit.</h1>
+            <p class="beat-text">Great teams argue hard—then align completely once a decision is made.</p>
+            <div class="quote-box">
+                <p class="quote-text">"Have backbone; disagree and commit. Leaders are obligated to respectfully challenge decisions when they disagree, even when doing so is uncomfortable."</p>
+                <p class="quote-author">— Amazon Leadership Principles</p>
+            </div>
+            <div class="insight-box">
+                <div class="insight-label">The Protocol</div>
+                <p class="insight-text">1. Everyone shares concerns openly<br>2. Debate focuses on ideas, not people<br>3. Decision maker decides<br>4. Everyone commits—even those who disagreed<br>5. No relitigating after the decision</p>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat6">
+            <div class="beat-label">System 3 & 4</div>
+            <h1 class="beat-title">Pause Mechanism + Resolution Path.</h1>
+            <p class="beat-text"><strong>Pause Mechanism:</strong> Any team member can call "process check" when things get heated. No judgment, no pushback—just a 5-minute break.</p>
+            <p class="beat-text"><strong>Resolution Path:</strong> When the team can't agree:</p>
+            <div class="insight-box">
+                <div class="insight-label">Escalation Ladder</div>
+                <p class="insight-text">1. Try to find common ground (5 min)<br>2. If stuck, identify the specific disagreement<br>3. Assign a decision-maker with a deadline<br>4. Decision is final—commit and move forward</p>
+            </div>
+            <p class="beat-text">The worst outcome isn't the wrong decision. It's endless debate with no resolution.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat7">
+            <div class="beat-label">System 5</div>
+            <h1 class="beat-title">Learning Loop: The conflict retrospective.</h1>
+            <p class="beat-text">After significant conflicts, teams that learn from them get better. Teams that don't repeat the same patterns.</p>
+            <div class="insight-box">
+                <div class="insight-label">Retro Questions</div>
+                <p class="insight-text">• What triggered this conflict?<br>• What did we handle well?<br>• What would we do differently?<br>• What norm or system would prevent this next time?</p>
+            </div>
+            <p class="beat-text">No blame. Just learning. The goal is a better system, not a better person.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+        <div class="beat" id="beat8">
+            <div class="beat-label">Your Team</div>
+            <h1 class="beat-title">Build your team's conflict norms.</h1>
+            <p class="beat-text">Select 3-5 norms you'd want for your team:</p>
+            <div class="norm-builder">
+                <div class="norm-title">Select your norms:</div>
+                <div class="norm-options">
+                    <span class="norm-chip" onclick="toggleNorm(this)">Concerns go on the table, not under it</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">Attack the idea, not the person</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">Anyone can call "process check"</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">Disagree openly, then commit fully</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">Silence is not agreement</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">We learn from every conflict</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">Decisions have owners and deadlines</span>
+                    <span class="norm-chip" onclick="toggleNorm(this)">It's safe to say "I'm stuck"</span>
+                </div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat8Btn" disabled>Complete Purple Belt</button>
+        </div>
+        <div class="beat" id="beat9">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Purple Belt Complete!</h2>
+                <p class="completion-subtitle">Conflict Resolution Master</p>
+                <div class="xp-earned">+50 XP</div>
+                <div class="belt-complete-banner">
+                    <div class="belt-complete-title">Ready for Purple Belt Exam</div>
+                    <div class="belt-complete-text">Pass the exam to earn your Brown Belt certification.</div>
+                </div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Productive Conflict (IDE Framework)</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>De-escalation (STOP Protocol)</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Win-Win Solutions</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Conflict Systems & Norms</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToExam()">Take Purple Belt Exam</button>
+                <button class="continue-btn" style="background: var(--mid-grey); margin-top: 10px;" onclick="goToHub()">Return to Hub</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/gamification.js"></script>
+    <script>
+        let currentBeat = 1; const totalBeats = 9; let xp = 0; let responses = {}; let selectedNorms = []; const PACING_DELAY = 3;
+        function updateProgress() { document.getElementById('progressFill').style.width = ((currentBeat-1)/(totalBeats-1)*100)+'%'; }
+        function addXP(amount) { xp += amount; document.getElementById('xpDisplay').textContent = xp; }
+        function applyPacing(beatNum) {
+            const beat = document.getElementById('beat'+beatNum); if (!beat) return;
+            const btn = beat.querySelector('.continue-btn:not([id])'); if (!btn) return;
+            btn.classList.add('pacing'); let remaining = PACING_DELAY;
+            let countdown = btn.querySelector('.countdown');
+            if (!countdown) { countdown = document.createElement('span'); countdown.className = 'countdown'; btn.appendChild(countdown); }
+            countdown.textContent = '('+remaining+'s)';
+            const timer = setInterval(() => { remaining--; if (remaining > 0) countdown.textContent = '('+remaining+'s)'; else { countdown.textContent = ''; btn.classList.remove('pacing'); clearInterval(timer); } }, 1000);
+        }
+        function nextBeat() { document.getElementById('beat'+currentBeat).classList.remove('active'); currentBeat++; document.getElementById('beat'+currentBeat).classList.add('active'); updateProgress(); window.scrollTo({top:0,behavior:'smooth'}); applyPacing(currentBeat); if (currentBeat%2===0) addXP(5); }
+        function selectResponse(card, value, beat) {
+            const isCorrect = card.dataset.correct === 'true';
+            document.querySelectorAll('#beat'+beat+' .response-card').forEach(c => { c.classList.remove('selected'); if (c.dataset.correct==='true') c.classList.add('correct'); else if (c===card && !isCorrect) c.classList.add('incorrect'); });
+            card.classList.add('selected'); responses['beat'+beat] = value; document.getElementById('reveal'+beat).classList.add('show'); document.getElementById('beat'+beat+'Btn').disabled = false; addXP(isCorrect ? 8 : 3);
+        }
+        function toggleNorm(chip) { chip.classList.toggle('selected'); selectedNorms = Array.from(document.querySelectorAll('.norm-chip.selected')).map(c => c.textContent); if (selectedNorms.length >= 3) { document.getElementById('beat8Btn').disabled = false; addXP(3); } else { document.getElementById('beat8Btn').disabled = true; } }
+        function completeStripe() { localStorage.setItem('tap_in_purple_stripe4_complete','true'); localStorage.setItem('tap_in_purple_stripe4_norms',JSON.stringify(selectedNorms)); let totalXP = parseInt(localStorage.getItem('tap_in_xp')||'0'); totalXP += xp + 15; localStorage.setItem('tap_in_xp', totalXP); nextBeat(); if (typeof TapInGame !== 'undefined') TapInGame.showStripeComplete(4,'purple'); }
+        function goToExam() { window.location.href = 'https://www.skool.com/surviving-white-belts-6023/classroom'; }
+        function goToHub() { window.location.href = 'https://www.skool.com/surviving-white-belts-6023/classroom'; }
+        updateProgress(); applyPacing(1);
+    </script>
+</body>
+</html>

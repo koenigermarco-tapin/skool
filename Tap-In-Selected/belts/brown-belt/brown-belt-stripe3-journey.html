@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brown Belt Stripe 3: Change Management - TAP-IN</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --black: #0d0d14; --dark-grey: #1a1a24; --mid-grey: #2a2a3a; --light-grey: #8a8a9a; --white: #ffffff; --green: #10b981; --gold: #d4a853; --brown: #92400e; --brown-light: #b45309; --red: #ef4444; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--black); min-height: 100vh; color: var(--white); line-height: 1.6; }
+        .header { background: linear-gradient(180deg, rgba(146,64,14,0.2) 0%, transparent 100%); padding: 20px; border-bottom: 1px solid var(--mid-grey); position: sticky; top: 0; z-index: 100; }
+        .header-content { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .belt-badge { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--brown-light); font-weight: 600; }
+        .belt-dot { width: 12px; height: 12px; background: var(--brown); border-radius: 50%; }
+        .xp-display { background: var(--dark-grey); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; color: var(--gold); font-weight: 600; }
+        .progress-container { max-width: 500px; margin: 0 auto; padding: 0 20px; }
+        .progress-bar { height: 4px; background: var(--mid-grey); border-radius: 2px; overflow: hidden; margin-top: 15px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--brown), var(--brown-light)); width: 0%; transition: width 0.5s ease; }
+        .container { max-width: 500px; margin: 0 auto; padding: 30px 20px 100px; }
+        .beat { display: none; animation: fadeIn 0.4s ease; }
+        .beat.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .beat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: var(--brown-light); margin-bottom: 15px; font-weight: 600; }
+        .beat-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; line-height: 1.3; }
+        .beat-text { font-size: 1rem; color: var(--light-grey); margin-bottom: 18px; line-height: 1.7; }
+        .beat-text strong { color: var(--white); }
+        .insight-box { background: linear-gradient(135deg, rgba(146,64,14,0.15), rgba(146,64,14,0.05)); border: 1px solid var(--brown); border-radius: 12px; padding: 20px; margin: 25px 0; }
+        .insight-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--brown-light); margin-bottom: 8px; font-weight: 600; }
+        .insight-text { font-size: 0.95rem; color: var(--white); line-height: 1.6; }
+        .quote-box { border-left: 3px solid var(--gold); padding-left: 20px; margin: 25px 0; }
+        .quote-text { font-size: 1.05rem; font-style: italic; color: var(--white); margin-bottom: 10px; }
+        .quote-author { font-size: 0.85rem; color: var(--gold); }
+        .step-list { display: flex; flex-direction: column; gap: 12px; margin: 20px 0; }
+        .step-item { background: var(--dark-grey); border-radius: 10px; padding: 16px; display: flex; align-items: flex-start; gap: 12px; }
+        .step-num { width: 28px; height: 28px; background: var(--brown); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+        .step-content { flex: 1; }
+        .step-title { font-weight: 600; color: var(--white); font-size: 0.9rem; margin-bottom: 4px; }
+        .step-desc { font-size: 0.8rem; color: var(--light-grey); }
+        .response-grid { display: flex; flex-direction: column; gap: 10px; margin: 20px 0; }
+        .response-card { background: var(--dark-grey); border: 2px solid var(--mid-grey); border-radius: 10px; padding: 16px; cursor: pointer; transition: all 0.2s; }
+        .response-card:hover { border-color: var(--light-grey); }
+        .response-card.selected { border-color: var(--brown); background: rgba(146,64,14,0.1); }
+        .response-card.correct { border-color: var(--green); background: rgba(16,185,129,0.1); }
+        .response-card.incorrect { border-color: var(--red); background: rgba(239,68,68,0.1); opacity: 0.6; }
+        .response-text { font-size: 0.95rem; color: var(--white); }
+        .reveal-box { background: var(--dark-grey); border-radius: 12px; padding: 20px; margin: 20px 0; opacity: 0; transform: translateY(10px); transition: all 0.4s; }
+        .reveal-box.show { opacity: 1; transform: translateY(0); }
+        .reveal-title { font-weight: 600; color: var(--green); margin-bottom: 10px; }
+        .reveal-text { font-size: 0.9rem; color: var(--light-grey); line-height: 1.6; }
+        .continue-btn { width: 100%; padding: 16px; background: var(--brown); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 20px; transition: all 0.2s; }
+        .continue-btn:hover { background: var(--brown-light); }
+        .continue-btn:disabled { background: var(--mid-grey); color: var(--light-grey); cursor: not-allowed; }
+        .continue-btn.pacing { pointer-events: none; opacity: 0.5; }
+        .continue-btn .countdown { margin-left: 8px; font-size: 0.85rem; color: var(--gold); }
+        .completion-card { background: var(--dark-grey); border: 2px solid var(--brown); border-radius: 16px; padding: 30px; text-align: center; }
+        .completion-icon { font-size: 4rem; margin-bottom: 20px; }
+        .completion-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 10px; }
+        .completion-subtitle { color: var(--light-grey); margin-bottom: 25px; }
+        .xp-earned { display: inline-block; background: rgba(212,168,83,0.2); border: 1px solid var(--gold); border-radius: 8px; padding: 12px 24px; font-size: 1.2rem; font-weight: 600; color: var(--gold); margin-bottom: 20px; }
+        .skills-learned { text-align: left; background: var(--black); border-radius: 10px; padding: 20px; margin: 20px 0; }
+        .skill-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--mid-grey); }
+        .skill-item:last-child { border-bottom: none; }
+        .skill-check { width: 24px; height: 24px; background: var(--green); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="belt-badge"><span class="belt-dot"></span>Brown Belt · Stripe 3</div>
+            <div class="xp-display">+<span id="xpDisplay">0</span> XP</div>
+        </div>
+        <div class="progress-container"><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+    </div>
+    <div class="container">
+        <div class="beat active" id="beat1">
+            <div class="beat-label">Brown Belt · Stripe 3</div>
+            <h1 class="beat-title">70% of change initiatives fail.</h1>
+            <p class="beat-text">That's not a made-up number. McKinsey, Kotter, and others have documented it for decades.</p>
+            <p class="beat-text">The reason? <strong>Leaders focus on the change itself, not on the people who have to change.</strong></p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat2">
+            <div class="beat-label">The Model</div>
+            <h1 class="beat-title">Kotter's 8 Steps to Change.</h1>
+            <p class="beat-text">John Kotter studied hundreds of change efforts. Here's what successful ones have in common:</p>
+            <div class="step-list">
+                <div class="step-item"><div class="step-num">1</div><div class="step-content"><div class="step-title">Create Urgency</div><div class="step-desc">Help people see why change is necessary NOW</div></div></div>
+                <div class="step-item"><div class="step-num">2</div><div class="step-content"><div class="step-title">Build a Coalition</div><div class="step-desc">Assemble a group with power to lead change</div></div></div>
+                <div class="step-item"><div class="step-num">3</div><div class="step-content"><div class="step-title">Form a Vision</div><div class="step-desc">Create a clear picture of the future</div></div></div>
+                <div class="step-item"><div class="step-num">4</div><div class="step-content"><div class="step-title">Communicate the Vision</div><div class="step-desc">Keep talking about it—10x more than you think</div></div></div>
+            </div>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat3">
+            <div class="beat-label">The Model (continued)</div>
+            <h1 class="beat-title">Steps 5-8: Making it stick.</h1>
+            <div class="step-list">
+                <div class="step-item"><div class="step-num">5</div><div class="step-content"><div class="step-title">Remove Obstacles</div><div class="step-desc">Clear the path for people who want to help</div></div></div>
+                <div class="step-item"><div class="step-num">6</div><div class="step-content"><div class="step-title">Create Quick Wins</div><div class="step-desc">Generate short-term wins to build momentum</div></div></div>
+                <div class="step-item"><div class="step-num">7</div><div class="step-content"><div class="step-title">Build on Change</div><div class="step-desc">Use credibility from wins to tackle bigger problems</div></div></div>
+                <div class="step-item"><div class="step-num">8</div><div class="step-content"><div class="step-title">Anchor in Culture</div><div class="step-desc">Connect new behaviors to organizational success</div></div></div>
+            </div>
+            <p class="beat-text">Most failures happen because leaders skip to Step 5 without Steps 1-4.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat4">
+            <div class="beat-label">The Insight</div>
+            <h1 class="beat-title">Urgency is the most skipped step.</h1>
+            <p class="beat-text">Leaders see the problem clearly. They assume everyone else does too. They jump straight to solutions.</p>
+            <div class="quote-box">
+                <p class="quote-text">"Without a sense of urgency, people won't give that extra effort that is essential. They won't make needed sacrifices. They will cling to the status quo."</p>
+                <p class="quote-author">— John Kotter</p>
+            </div>
+            <p class="beat-text">Before you can lead change, you have to help people feel why the current state is unacceptable.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat5">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Your team resists a new process.</h1>
+            <p class="beat-text">You've introduced a new project management tool. Adoption is low. People keep using the old way. What's your move?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'mandate', 5)"><div class="response-text">Mandate it. Set a deadline and enforce it.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct', 5)" data-correct="true"><div class="response-text">Ask what's not working. Address concerns. Show the cost of the old way.</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'wait', 5)"><div class="response-text">Give it more time. People will come around.</div></div>
+            </div>
+            <div class="reveal-box" id="reveal5"><div class="reveal-title">Correct</div><div class="reveal-text">You need to understand resistance before overcoming it. Maybe the tool doesn't solve a problem they have. Maybe they don't see the urgency. Address the WHY before pushing harder on the WHAT.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat5Btn" disabled>Continue</button>
+        </div>
+
+        <div class="beat" id="beat6">
+            <div class="beat-label">The Human Side</div>
+            <h1 class="beat-title">Change is loss before it's gain.</h1>
+            <p class="beat-text">Even positive change involves losing something: old habits, old expertise, old identity.</p>
+            <div class="insight-box">
+                <div class="insight-label">The Change Curve</div>
+                <p class="insight-text"><strong>Shock:</strong> "This is happening?"<br><strong>Denial:</strong> "This won't affect me."<br><strong>Frustration:</strong> "This is harder than I thought."<br><strong>Depression:</strong> "I'm not good at this anymore."<br><strong>Experiment:</strong> "Let me try this new way."<br><strong>Decision:</strong> "This might work."<br><strong>Integration:</strong> "This is just how we do things."</p>
+            </div>
+            <p class="beat-text">Everyone goes through these stages. Your job is to help them move through faster, not skip steps.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat7">
+            <div class="beat-label">Practice</div>
+            <h1 class="beat-title">Someone is stuck in frustration.</h1>
+            <p class="beat-text">Your top performer is visibly struggling with the new system. They're getting angry and saying it's a waste of time. What do you do?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectResponse(this, 'push', 7)"><div class="response-text">"You just need to give it more time. Push through."</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'correct2', 7)" data-correct="true"><div class="response-text">"I hear you. This is frustrating. What specifically isn't working for you?"</div></div>
+                <div class="response-card" onclick="selectResponse(this, 'exempt', 7)"><div class="response-text">Let them keep using the old way to maintain productivity.</div></div>
+            </div>
+            <div class="reveal-box" id="reveal7"><div class="reveal-title">Correct</div><div class="reveal-text">Acknowledge the emotion. Explore the specifics. They might have legitimate feedback that could improve the rollout. Or they might just need to feel heard before they can move forward.</div></div>
+            <button class="continue-btn" onclick="nextBeat()" id="beat7Btn" disabled>Continue</button>
+        </div>
+
+        <div class="beat" id="beat8">
+            <div class="beat-label">The Key</div>
+            <h1 class="beat-title">Quick wins are not optional.</h1>
+            <p class="beat-text">People lose faith in long change journeys. They need evidence that this is working.</p>
+            <div class="insight-box">
+                <div class="insight-label">Quick Win Criteria</div>
+                <p class="insight-text">• <strong>Visible:</strong> People can clearly see the result<br>• <strong>Unambiguous:</strong> It's obviously a success, not debatable<br>• <strong>Related:</strong> It connects to the larger change effort</p>
+            </div>
+            <p class="beat-text">Plan for wins in the first 30-60 days. Celebrate them publicly. Use them to build momentum for harder changes.</p>
+            <button class="continue-btn" onclick="nextBeat()">Continue</button>
+        </div>
+
+        <div class="beat" id="beat9">
+            <div class="beat-label">Your Commitment</div>
+            <h1 class="beat-title">Apply this to a current change.</h1>
+            <p class="beat-text">Think of a change you're leading or experiencing. Which step needs more attention?</p>
+            <div class="response-grid">
+                <div class="response-card" onclick="selectCommitment(this, 'urgency')"><div class="response-text">Creating urgency (Why change at all?)</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'coalition')"><div class="response-text">Building coalition (Who's on board?)</div></div>
+                <div class="response-card" onclick="selectCommitment(this, 'wins')"><div class="response-text">Generating quick wins (Proof it works)</div></div>
+            </div>
+            <button class="continue-btn" onclick="completeStripe()" id="beat9Btn" disabled>Complete Stripe</button>
+        </div>
+
+        <div class="beat" id="beat10">
+            <div class="completion-card">
+                <div class="completion-icon">🥋</div>
+                <h2 class="completion-title">Stripe 3 Complete</h2>
+                <p class="completion-subtitle">Brown Belt: Change Management</p>
+                <div class="xp-earned">+55 XP</div>
+                <div class="skills-learned">
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Kotter's 8-Step Model</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>The Change Curve</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Creating Urgency</span></div>
+                    <div class="skill-item"><div class="skill-check">✓</div><span>Quick Wins Strategy</span></div>
+                </div>
+                <button class="continue-btn" onclick="goToHub()">Continue to Hub</button>
+            </div>
+        </div>
+    </div>
+    <script src="js/gamification.js"></script>
+    <script src="js/gate-system.js"></script>
+    <script>
+        let currentBeat = 1; const totalBeats = 10; let xp = 0; let responses = {}; let startTime = Date.now(); const PACING_DELAY = 3;
+        function updateProgress() { document.getElementById('progressFill').style.width = ((currentBeat - 1) / (totalBeats - 1) * 100) + '%'; }
+        function addXP(amount) { xp += amount; document.getElementById('xpDisplay').textContent = xp; }
+        function applyPacing(beatNum) { var beat = document.getElementById('beat' + beatNum); if (!beat) return; var btn = beat.querySelector('.continue-btn:not([id])'); if (!btn) return; btn.classList.add('pacing'); var remaining = PACING_DELAY; var countdown = document.createElement('span'); countdown.className = 'countdown'; btn.appendChild(countdown); countdown.textContent = '(' + remaining + 's)'; var timer = setInterval(function() { remaining--; if (remaining > 0) countdown.textContent = '(' + remaining + 's)'; else { countdown.textContent = ''; btn.classList.remove('pacing'); clearInterval(timer); } }, 1000); }
+        function nextBeat() { document.getElementById('beat' + currentBeat).classList.remove('active'); currentBeat++; document.getElementById('beat' + currentBeat).classList.add('active'); updateProgress(); window.scrollTo({ top: 0, behavior: 'smooth' }); applyPacing(currentBeat); if (currentBeat % 2 === 0) addXP(5); }
+        function selectResponse(card, value, beat) { var isCorrect = card.dataset.correct === 'true'; var cards = document.querySelectorAll('#beat' + beat + ' .response-card'); for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('selected'); if (cards[i].dataset.correct === 'true') cards[i].classList.add('correct'); else if (cards[i] === card && !isCorrect) cards[i].classList.add('incorrect'); } card.classList.add('selected'); responses['beat' + beat] = value; document.getElementById('reveal' + beat).classList.add('show'); document.getElementById('beat' + beat + 'Btn').disabled = false; addXP(isCorrect ? 10 : 4); }
+        function selectCommitment(card, value) { var cards = document.querySelectorAll('#beat9 .response-card'); for (var i = 0; i < cards.length; i++) cards[i].classList.remove('selected'); card.classList.add('selected'); responses.commitment = value; document.getElementById('beat9Btn').disabled = false; addXP(5); }
+        function completeStripe() { var timeSpent = Math.round((Date.now() - startTime) / 60000); localStorage.setItem('tap_in_brown_stripe3_complete', 'true'); localStorage.setItem('tap_in_brown_stripe3_answers', JSON.stringify(responses)); if (typeof TapInGates !== 'undefined') TapInGates.recordCompletion('brown', 3, timeSpent); var totalXP = parseInt(localStorage.getItem('tap_in_xp') || '0'); totalXP += xp + 15; localStorage.setItem('tap_in_xp', totalXP); nextBeat(); if (typeof TapInGame !== 'undefined') TapInGame.showStripeComplete(3, 'brown'); }
+        function goToHub() { window.location.href = 'https://www.skool.com/surviving-white-belts-6023/classroom'; }
+        updateProgress(); applyPacing(1);
+    </script>
+</body>
+</html>
